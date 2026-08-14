@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр баса — Romb Drums</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F1F0F5; --surface: #FFFFFF; --surface-2: #F8F7FB;
+    --ink: #1C1A24; --ink-2: #55506A; --ink-3: #8B87A0;
+    --line: #E4E2EC; --border: rgba(28,26,36,0.12);
+    --amber-100: #FBE7C6; --amber-300: #EFBE74; --amber-500: #CE8A34; --amber-700: #8C5A1E;
+    --cue: #1C7A72; --cue-bg: #E4F2F0;
+    --shadow: 0 1px 2px rgba(28,26,36,0.06), 0 8px 24px -12px rgba(28,26,36,0.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --bg:#121018; --surface:#1C1926; --surface-2:#221F30; --ink:#F5F3F9; --ink-2:#BEB8CE; --ink-3:#857F99; --line:#2E2A3C; --border:rgba(255,255,255,0.12); --amber-100:#4A3B22; --amber-300:#8C6A34; --amber-500:#D9A354; --amber-700:#FFCB73; --cue:#56CBBD; --cue-bg:#1B3B37; --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -14px rgba(0,0,0,.6); }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width: 720px; margin:0 auto; padding: 24px 16px 90px; }
+  .eyebrow { font-weight:700; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber-700); margin:0 0 6px; }
+  h1 { font-weight:800; font-size: clamp(26px,7vw,36px); line-height:1; letter-spacing:-.02em; margin:0 0 18px; }
+
+  .tabs { display:flex; gap:6px; background:var(--surface-2); padding:4px; border-radius:12px; margin-bottom:16px; position:sticky; top:8px; z-index:5; }
+  .tab-btn { flex:1; border:none; background:transparent; color:var(--ink-2); font-weight:700; font-size:13.5px; padding:10px 8px; border-radius:9px; cursor:pointer; font-family:inherit; }
+  .tab-btn.active { background:var(--surface); color:var(--ink); box-shadow:var(--shadow); }
+  .panel { display:none; } .panel.active { display:block; }
+
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); padding:18px; margin-bottom:14px; }
+
+  /* ===== LIVE MODE ===== */
+  audio.native-player { width:100%; margin-bottom:14px; border-radius:10px; }
+
+  .act-strip { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .act-badge { font-weight:800; font-size:13px; color: #241202; background:var(--amber-500); border-radius:999px; padding:3px 11px; white-space:nowrap; }
+  .act-title-live { font-weight:700; font-size:14.5px; color:var(--ink-2); }
+
+  .big-readout { text-align:center; padding: 4px 0 2px; }
+  .elapsed { font-weight:800; font-size:38px; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1; }
+  .elapsed span { color:var(--ink-3); font-size:18px; font-weight:700; }
+  .act-now { margin-top:8px; display:flex; align-items:center; justify-content:center; gap:14px; }
+  .act-now .letter { font-weight:800; font-size:50px; color:var(--amber-500); line-height:1; min-width:54px; }
+  .act-now .text { font-size:14.5px; color:var(--ink); font-weight:600; text-align:left; line-height:1.35; max-width:340px; }
+  .next-change { text-align:center; font-size:12.5px; color:var(--ink-3); margin-top:10px; }
+
+  .mini-chart-wrap { overflow-x:auto; margin: 16px 0 4px; }
+  .pattern-preview-label { font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin: 16px 0 8px; }
+
+  .metro-row { display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .metro-btn { flex:1; border:1px solid var(--border); background:var(--surface-2); color:var(--ink-2); font-weight:700; font-size:13px; padding:11px; border-radius:10px; cursor:pointer; font-family:inherit; }
+  .metro-btn.on { background:var(--cue); color:#06211f; border-color:var(--cue); }
+
+  .resync-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px; }
+  .resync-btn { border:1px solid var(--border); background:var(--surface-2); color:var(--ink-2); font-size:13px; font-weight:600; padding:8px 12px; border-radius:9px; cursor:pointer; font-family:inherit; }
+
+  .act-cues { margin: 14px 0 0; padding:0; list-style:none; }
+  .act-cues li { position:relative; padding-left:16px; color:var(--ink-2); font-size:13.5px; margin-bottom:7px; }
+  .act-cues li::before { content:""; position:absolute; left:0; top:8px; width:5px; height:5px; border-radius:50%; background:var(--ink-3); }
+  .act-cues li.active { color:var(--ink); font-weight:600; }
+  .act-cues li.active::before { background:var(--amber-500); }
+  .cue-tag { display:inline-flex; align-items:center; background:var(--cue-bg); color:var(--cue); font-weight:700; font-size:10.5px; letter-spacing:.03em; text-transform:uppercase; padding:2px 7px; border-radius:6px; margin-right:6px; }
+
+  .hint { font-size:12.5px; color:var(--ink-3); text-align:center; margin-top:12px; }
+  .axis-tick { fill:var(--ink-3); font-size:10px; font-variant-numeric:tabular-nums; }
+  .grid-line { stroke:var(--line); }
+
+  /* ===== PRACTICE MODE ===== */
+  .pattern-picker { display:flex; gap:6px; margin-bottom:14px; }
+  .pat-btn { flex:1; border:1.5px solid var(--border); background:var(--surface-2); color:var(--ink); font-weight:800; font-size:17px; padding:9px 0; border-radius:10px; cursor:pointer; }
+  .pat-btn.active { background:var(--amber-500); color:#241202; border-color:var(--amber-500); }
+  .stage-picker { display:none; gap:6px; margin-bottom:14px; }
+  .stage-picker.show { display:flex; }
+  .stage-btn { flex:1; border:1.5px solid var(--border); background:var(--surface-2); color:var(--ink-2); font-weight:700; font-size:12.5px; padding:7px 0; border-radius:8px; cursor:pointer; font-family:inherit; }
+  .stage-btn.active { background:var(--cue); color:#06211f; border-color:var(--cue); }
+  .pat-title { font-weight:700; font-size:16px; margin:0 0 2px; }
+  .pat-desc { font-size:13.5px; color:var(--ink-2); margin:0 0 16px; }
+  .grid-wrap { overflow-x:auto; margin-bottom:18px; }
+  .tempo-row { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+  .tempo-row input[type=range] { flex:1; }
+  .tempo-val { font-weight:800; font-size:16px; min-width:74px; text-align:right; font-variant-numeric:tabular-nums; }
+  .tempo-reset { border:1px solid var(--border); background:var(--surface-2); color:var(--ink-2); font-size:12px; font-weight:600; padding:6px 10px; border-radius:8px; cursor:pointer; }
+  .play-btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; border:none; background:var(--amber-700); color:#FFF7EB; font-weight:800; font-size:18px; padding:16px; border-radius:14px; cursor:pointer; }
+  .play-btn.playing { background:var(--ink-3); }
+
+  details.rules { background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); padding:16px 18px; margin-bottom:16px; }
+  details.rules summary { cursor:pointer; font-weight:700; font-size:14px; list-style:none; }
+  details.rules summary::-webkit-details-marker { display:none; }
+  details.rules summary::before { content:"▸"; display:inline-block; margin-right:8px; color:var(--amber-700); }
+  details.rules[open] summary::before { content:"▾"; }
+  details.rules ol { margin:12px 0 0; padding-left:20px; }
+  details.rules li { font-size:13.5px; color:var(--ink-2); margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Romb Drums · практика · партитура v2, с реальным треком</p>
+  <h1>Тренажёр баса</h1>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnLive">Веду сет вживую</button>
+    <button class="tab-btn" id="tabBtnPractice">Отработка паттерна</button>
+  </div>
+
+  <div class="panel active" id="panelLive">
+    <div class="card">
+      <audio class="native-player" id="player" controls preload="metadata" src="assets/romb-drums-mix.mp3"></audio>
+
+      <div class="act-strip">
+        <span class="act-badge" id="actBadge">АКТ 1/7</span>
+        <span class="act-title-live" id="actTitleLive">-</span>
+      </div>
+
+      <div class="big-readout">
+        <div class="elapsed"><span id="elapsedMin">00</span>:<span id="elapsedSec">00</span><span> / 57:58</span></div>
+        <div class="act-now">
+          <div class="letter" id="liveLetter">-</div>
+          <div class="text" id="liveCueText">нажми play на плеере выше</div>
+        </div>
+        <div class="next-change" id="nextChange"></div>
+      </div>
+
+      <div class="metro-row">
+        <button class="metro-btn" id="metroToggle">🥁 Клик-метроном: выкл</button>
+      </div>
+
+      <div class="mini-chart-wrap"><svg viewBox="0 0 640 130" id="miniChart" style="width:100%; display:block;"></svg></div>
+
+      <div class="resync-row">
+        <button class="resync-btn" id="jbBack10">-10 сек</button>
+        <button class="resync-btn" id="jbBack3">-3 сек</button>
+        <button class="resync-btn" id="jbFwd3">+3 сек</button>
+        <button class="resync-btn" id="jbFwd10">+10 сек</button>
+        <button class="resync-btn" id="jbZero">На начало</button>
+      </div>
+
+      <p class="pattern-preview-label">Рисунок прямо сейчас</p>
+      <div class="grid-wrap" id="liveGridWrap"></div>
+
+      <ul class="act-cues" id="actCuesList"></ul>
+
+      <p class="hint">Трек играет по-настоящему из плеера сверху - партитура читает его текущую позицию сама, вручную ничего не синхронизируешь. Клик-метроном - опционально, ориентир на ~120 BPM поверх трека</p>
+    </div>
+  </div>
+
+  <div class="panel" id="panelPractice">
+    <div class="card">
+      <div class="pattern-picker" id="patternPicker"></div>
+      <div class="stage-picker" id="stagePicker"></div>
+      <p class="pat-title" id="patTitle"></p>
+      <p class="pat-desc" id="patDesc"></p>
+      <div class="grid-wrap" id="practiceGridWrap"></div>
+      <div class="tempo-row">
+        <span style="font-size:13px; color:var(--ink-2); font-weight:600;">Темп</span>
+        <input type="range" id="tempoSlider" min="60" max="150" value="70" step="1">
+        <span class="tempo-val" id="tempoVal">70 BPM</span>
+        <button class="tempo-reset" id="tempoReset">≈120</button>
+      </div>
+      <button class="play-btn" id="practicePlayBtn">▶ Играть паттерн</button>
+      <p class="hint" id="practiceAudioStatus" style="margin-top:8px;">звук: не запущен</p>
+      <p class="hint">Синтезированный клик (низкий = L, высокий = H). Начинай медленно, поднимай темп, только когда рисунок держится ровно</p>
+    </div>
+  </div>
+
+  <details class="rules">
+    <summary>Сценические правила</summary>
+    <ol>
+      <li>Не копируешь кик диджея весь сет - бас появляется как событие, а не фон</li>
+      <li>Каждый C сопровождается видимым cue: подъём палки, разворот корпуса или взгляд девочкам</li>
+      <li>После сильного D - максимум 8-16 тактов подряд, затем упрощение или пауза</li>
+      <li>На брейках сначала исчезает низкий том, потом высокий. На возврате наоборот</li>
+      <li>Одна кульминация каждого крупного блока играется всеми тремя синхронно, остальное - в диалоге</li>
+    </ol>
+  </details>
+  <p class="hint">Источник партитуры и разметки - сессия 2026-08-13, спектральный анализ трека (не на слух). Полный трек: assets/romb-drums-mix.mp3</p>
+</div>
+
+<script>
+(function() {
+  var svgNS = "http://www.w3.org/2000/svg";
+  var DURATION = 3478;
+
+  // ---- PATTERNS (grade rítmica, A-E) ----
+  var PATTERNS = [
+    {letter:"A",name:"Heartbeat - основной грув",desc:"Играть коротко, глубоко, не забивать кик диджея. Низкий том на 1, высокий том создаёт ответ",stages:[{steps:8,rows:[{label:"L",hits:[0,4],accents:[]},{label:"H",hits:[3,6],accents:[]}]}]},
+    {letter:"B",name:"Walk - движение вперёд",desc:"Использовать во второй половине фразы и когда нужно поднять танцпол без полноценного дропа",stages:[{steps:8,rows:[{label:"L",hits:[0,4],accents:[]},{label:"H",hits:[2,5,7],accents:[]}]}]},
+    {letter:"C",name:"Command - лидерский сигнал",desc:"Один такт перед общим входом. Последний акцентированный удар - команда девочкам и визуальный cue корпусом",stages:[{steps:8,rows:[{label:"L",hits:[0,2,6,7],accents:[7]},{label:"H",hits:[4,5],accents:[]}]}]},
+    {letter:"D",name:"Drop - большой вход",desc:"Играть 4 или 8 тактов после дропа, затем перейти в A или уйти в паузу, чтобы сохранить масштаб момента",stages:[{steps:8,rows:[{label:"L",hits:[0,4,7],accents:[0,4]},{label:"H",hits:[2,3,6],accents:[]}]}]},
+    {letter:"E",name:"Roll up - билд (3 стадии)",desc:"Трёхступенчатое нарастание на 4/8/16 тактов. Последнюю долю перед дропом оставляй пустой, если в треке уже есть собственный удар",stages:[
+      {steps:8,rows:[{label:"L",hits:[0,2],accents:[]},{label:"H",hits:[4,5,6,7],accents:[]}]},
+      {steps:8,rows:[{label:"L",hits:[0,1,4,6],accents:[]},{label:"H",hits:[2,3,5,7],accents:[]}]},
+      {steps:8,rows:[{label:"L",hits:[0,1,2,3,4,5,6,7],accents:[]},{label:"H",hits:[],accents:[]}]}
+    ]}
+  ];
+
+  // ---- ACTS (7, narrative structure + cues, from "Бас ведёт") ----
+  var ACTS = [
+    {n:1, start:0, end:34, title:"Соло на затакте", chip:"тихо",
+     cues:["Выходишь одна, без дарбуки и джембе: 2-3 глубоких одиночных удара с большими паузами","Первый звук, который слышит зал - твой. Не выравнивай в пульс, дай удару повиснуть в воздухе"]},
+    {n:2, start:35, end:285, title:"Врастание", chip:"разгон",
+     cues:["0:35 - вход: ровная marcação в четверть на нижнем томе, задаёшь скорость всем троим","3:32 - короткий отлив: снимаешь динамику, оставляешь только опорные доли, не уходишь в полную тишину","Перед 4:46 - фил на 4-8 тактов с нарастанием: сигнал остальным на вход в акт 3"]},
+    {n:3, start:286, end:1444, title:"Основной грув", chip:"плотно · 19 мин",
+     cues:["Самая длинная рабочая зона сета: держишь двух-барабанный рисунок весь отрезок","На верхних точках (6:24, 16:50, 20:41, 23:14) - полный форте в унисон с басом трека, зовёшь команду филом за 4 такта до входа","Внутри свои волны каждые 1-2 минуты - слушай подводки в миксе, не только по секундомеру"]},
+    {n:4, start:1445, end:1531, title:"Провал", chip:"тихо",
+     cues:["Самый резкий спад в первой половине сета. Можно уйти в тишину полностью, отдать 20-30 сек дарбуке с джембе","25:32 - твой выход: соло-раскрутка с крещендо, которая поднимает всех в акт 5"]},
+    {n:5, start:1532, end:2747, title:"Кульминация", chip:"пик · 20 мин",
+     cues:["Центр всего сета и самый плотный по басу отрезок трека","3-4 фирменных брейка на самых громких точках (34:04, 40:21, 42:41-45:47): видимый момент, на который смотрит зал","Самая тяжёлая часть физически: работай от плеча, экономь руки на длинных грувах между брейками"]},
+    {n:6, start:2748, end:3217, title:"Спуск", chip:"спад · 8 мин",
+     cues:["Здесь можно физически отдохнуть: разрежённая партия, редкие глубокие удары","48:51-51:38 - самый долгий тихий отрезок сета. Место для сольной импровизации на сурдо","51:39-52:40 - короткий всплеск: форте на минуту, потом снова вниз к 53:37"]},
+    {n:7, start:3218, end:3477, title:"Финал", chip:"пик",
+     cues:["Закрывающий пик сета: полная отдача, финальный акцент строго на последнем ударе трека","Последний фил перед развязкой - самый узнаваемый твой рисунок за весь сет"]}
+  ];
+
+  // ---- TIMELINE (80 granular cue points) ----
+  var TIMELINE = [{sec:0,t:"00:00",text:"не играть. Сценический вход, контакт глазами, подготовка первой команды",primary:null},{sec:32,t:"00:32",text:"один `L` на начало каждой 4-тактовой фразы",primary:null},{sec:96,t:"01:36",text:"A тихо, 8 тактов",primary:"A"},{sec:128,t:"02:08",text:"B, 8 тактов, затем A",primary:"B"},{sec:176,t:"02:56",text:"D, 8 тактов, после него оставить пространство мелкой перкуссии",primary:"D"},{sec:208,t:"03:28",text:"полная пауза",primary:null},{sec:262,t:"04:22",text:"C → D, первый отчётливый лидерский вход",primary:"C"},{sec:294,t:"04:54",text:"играть только `L` на 1 и 3",primary:null},{sec:330,t:"05:30",text:"стоп всей басовой партии → молчание и визуальная подготовка",primary:null},{sec:348,t:"05:48",text:"E, короткий билд",primary:"E"},{sec:379,t:"06:19",text:"D максимально собранно, 8 тактов",primary:"D"},{sec:409,t:"06:49",text:"A тихо, затем уйти",primary:"A"},{sec:442,t:"07:22",text:"C как перекличка с девочками",primary:"C"},{sec:473,t:"07:53",text:"D, 8 тактов, затем B",primary:"D"},{sec:505,t:"08:25",text:"пауза",primary:null},{sec:525,t:"08:45",text:"A → B",primary:"A"},{sec:549,t:"09:09",text:"экономный `L` на начале 2-тактовой фразы, не заполнять всё",primary:null},{sec:616,t:"10:16",text:"D, 8 тактов",primary:"D"},{sec:659,t:"10:59",text:"уйти в паузу",primary:null},{sec:677,t:"11:17",text:"E",primary:"E"},{sec:707,t:"11:47",text:"первый кульминационный D, 16 тактов",primary:"D"},{sec:737,t:"12:17",text:"снять бас полностью, отдать сцену дарбукам/джембе",primary:null},{sec:801,t:"13:21",text:"C, но без последующего полного входа: ложное обещание",primary:"C"},{sec:834,t:"13:54",text:"D, 8 тактов, затем A",primary:"D"},{sec:910,t:"15:10",text:"пауза",primary:null},{sec:941,t:"15:41",text:"B, 8 тактов",primary:"B"},{sec:973,t:"16:13",text:"пауза и визуальный контакт",primary:null},{sec:1004,t:"16:44",text:"C → D",primary:"C"},{sec:1033,t:"17:13",text:"стоп",primary:null},{sec:1066,t:"17:46",text:"E",primary:"E"},{sec:1084,t:"18:04",text:"D, 8 тактов",primary:"D"},{sec:1127,t:"18:47",text:"низкий том на каждой четверти 8 тактов, самый тяжёлый момент блока",primary:null},{sec:1159,t:"19:19",text:"A тихо",primary:"A"},{sec:1183,t:"19:43",text:"D, только 4 такта, не растягивать",primary:"D"},{sec:1212,t:"20:12",text:"пауза",primary:null},{sec:1238,t:"20:38",text:"B, 8 тактов",primary:"B"},{sec:1330,t:"22:10",text:"D, 8 тактов",primary:"D"},{sec:1360,t:"22:40",text:"снять бас",primary:null},{sec:1391,t:"23:11",text:"C → D, 8 тактов",primary:"C"},{sec:1436,t:"23:56",text:"минимум: одиночный `L` раз в 4 такта",primary:null},{sec:1520,t:"25:20",text:"общий акцент и пауза → бас почти отсутствует. Большой контраст перед второй половиной",primary:null},{sec:1669,t:"27:49",text:"E из тишины",primary:"E"},{sec:1734,t:"28:54",text:"D, 8 тактов",primary:"D"},{sec:1760,t:"29:20",text:"A тихо",primary:"A"},{sec:1825,t:"30:25",text:"B",primary:"B"},{sec:1852,t:"30:52",text:"пауза",primary:null},{sec:1880,t:"31:20",text:"C → E",primary:"C"},{sec:1917,t:"31:57",text:"D, 8 тактов",primary:"D"},{sec:1977,t:"32:57",text:"остановка",primary:null},{sec:2041,t:"34:01",text:"D, 16 тактов, главный возврат второй половины",primary:"D"},{sec:2067,t:"34:27",text:"перекличка: 2 такта ты, 2 такта девочки. Ты играешь C без последнего удара, они отвечают",primary:"C"},{sec:2113,t:"35:13",text:"стоп",primary:null},{sec:2160,t:"36:00",text:"A",primary:"A"},{sec:2207,t:"36:47",text:"B",primary:"B"},{sec:2237,t:"37:17",text:"E постепенно",primary:"E"},{sec:2284,t:"38:04",text:"D, 16 тактов",primary:"D"},{sec:2359,t:"39:19",text:"A тихо",primary:"A"},{sec:2392,t:"39:52",text:"пауза",primary:null},{sec:2423,t:"40:23",text:"D, 8 тактов",primary:"D"},{sec:2450,t:"40:50",text:"A/B попеременно по 4 такта",primary:"A"},{sec:2559,t:"42:39",text:"общий удар `fL`, затем стоп → не играть, выйти вперёд/работать с публикой",primary:null},{sec:2617,t:"43:37",text:"три одиночных вызова: `L ---`, публика/девочки отвечают",primary:null},{sec:2679,t:"44:39",text:"A",primary:"A"},{sec:2703,t:"45:03",text:"B",primary:"B"},{sec:2742,t:"45:42",text:"E",primary:"E"},{sec:2779,t:"46:19",text:"D, 8 тактов",primary:"D"},{sec:2825,t:"47:05",text:"экономный A",primary:"A"},{sec:2879,t:"47:59",text:"D, 16 тактов, кульминация блока",primary:"D"},{sec:2925,t:"48:45",text:"резкая полная пауза",primary:null},{sec:2970,t:"49:30",text:"C → A",primary:"C"},{sec:3046,t:"50:46",text:"D, 8 тактов",primary:"D"},{sec:3091,t:"51:31",text:"D, затем переход на тяжёлые четверти `L - L - | L - L -`",primary:"D"},{sec:3151,t:"52:31",text:"снять бас, оставить только `H` как тихий пульс",primary:null},{sec:3211,t:"53:31",text:"C → D, 16 тактов",primary:"C"},{sec:3318,t:"55:18",text:"финальный марш: A → B → D, каждый рисунок по 8 тактов",primary:"A"},{sec:3395,t:"56:35",text:"E, самое длинное нарастание",primary:"E"},{sec:3458,t:"57:38",text:"три финальных сигнала: `L L - | H H - | fL` и полная остановка",primary:null}];
+
+  // ---- energy DATA curve (6-sec samples, share of bass in mix) ----
+  var DATA = [[0.0,0.046],[24.0,0.176],[48.0,0.642],[72.0,0.696],[96.0,0.515],[120.0,0.379],[144.0,0.696],[168.0,0.463],[192.0,0.694],[216.0,0.196],[240.0,0.198],[264.0,0.52],[288.0,0.69],[312.0,0.755],[336.0,0.812],[360.0,0.305],[384.0,0.678],[408.0,0.814],[432.0,0.816],[456.0,0.322],[480.0,0.734],[504.0,0.517],[528.0,0.761],[552.0,0.72],[576.0,0.625],[600.0,0.272],[624.0,0.678],[648.0,0.75],[672.0,0.528],[696.0,0.218],[720.0,0.867],[744.0,0.826],[768.0,0.904],[792.0,0.833],[816.0,0.238],[840.0,0.755],[864.0,0.882],[888.0,0.868],[912.0,0.47],[936.0,0.388],[960.0,0.831],[984.0,0.182],[1008.0,0.633],[1032.0,0.796],[1056.0,0.8],[1080.0,0.586],[1104.0,0.885],[1128.0,0.837],[1152.0,0.728],[1176.0,0.45],[1200.0,0.856],[1224.0,0.373],[1248.0,0.82],[1272.0,0.905],[1296.0,0.585],[1320.0,0.688],[1344.0,0.986],[1368.0,0.359],[1392.0,0.609],[1416.0,0.906],[1440.0,0.365],[1464.0,0.141],[1488.0,0.171],[1512.0,0.229],[1536.0,0.729],[1560.0,0.82],[1584.0,0.687],[1608.0,0.726],[1632.0,0.73],[1656.0,0.713],[1680.0,0.655],[1704.0,0.575],[1728.0,0.32],[1752.0,0.671],[1776.0,0.678],[1800.0,0.629],[1824.0,0.725],[1848.0,0.771],[1872.0,0.749],[1896.0,0.181],[1920.0,0.621],[1944.0,0.818],[1968.0,0.772],[1992.0,0.263],[2016.0,0.267],[2040.0,0.578],[2064.0,0.914],[2088.0,0.746],[2112.0,0.829],[2136.0,0.922],[2160.0,0.897],[2184.0,0.903],[2208.0,0.904],[2232.0,0.677],[2256.0,0.223],[2280.0,0.426],[2304.0,0.925],[2328.0,0.921],[2352.0,0.911],[2376.0,0.841],[2400.0,0.401],[2424.0,0.767],[2448.0,0.939],[2472.0,0.899],[2496.0,0.309],[2520.0,0.388],[2544.0,0.434],[2568.0,0.863],[2592.0,0.913],[2616.0,0.916],[2640.0,0.865],[2664.0,0.931],[2688.0,0.898],[2712.0,0.799],[2736.0,0.777],[2760.0,0.339],[2784.0,0.725],[2808.0,0.902],[2832.0,0.574],[2856.0,0.239],[2880.0,0.572],[2904.0,0.63],[2928.0,0.326],[2952.0,0.144],[2976.0,0.596],[3000.0,0.695],[3024.0,0.615],[3048.0,0.545],[3072.0,0.59],[3096.0,0.625],[3120.0,0.792],[3144.0,0.68],[3168.0,0.211],[3192.0,0.227],[3216.0,0.651],[3240.0,0.77],[3264.0,0.767],[3288.0,0.768],[3312.0,0.742],[3336.0,0.897],[3360.0,0.765],[3384.0,0.337],[3408.0,0.84],[3432.0,0.839],[3456.0,0.35],[3474.0,0.012]];
+
+  function fmt(t) { t = Math.max(0, Math.round(t)); var m = Math.floor(t/60), s = t%60; return (m<10?"0"+m:m)+":"+(s<10?"0"+s:s); }
+
+  // ================= TABS =================
+  var tabBtnLive = document.getElementById("tabBtnLive"), tabBtnPractice = document.getElementById("tabBtnPractice");
+  var panelLive = document.getElementById("panelLive"), panelPractice = document.getElementById("panelPractice");
+  tabBtnLive.addEventListener("click", function(){ tabBtnLive.classList.add("active"); tabBtnPractice.classList.remove("active"); panelLive.classList.add("active"); panelPractice.classList.remove("active"); stopPractice(); });
+  tabBtnPractice.addEventListener("click", function(){ tabBtnPractice.classList.add("active"); tabBtnLive.classList.remove("active"); panelPractice.classList.add("active"); panelLive.classList.remove("active"); });
+
+  // ================= SHARED GRID RENDERER =================
+  function renderPatternGrid(container, stage, playheadId) {
+    container.innerHTML = "";
+    var cellW=44, cellH=40, labelW=30, padTop=24, padBottom=8, padRight=10, groupSize=2;
+    var steps = stage.steps, rows = stage.rows;
+    var width = labelW + steps*cellW + padRight, height = padTop + rows.length*cellH + padBottom;
+    var svgEl = document.createElementNS(svgNS,"svg");
+    svgEl.setAttribute("viewBox","0 0 "+width+" "+height); svgEl.setAttribute("width","100%"); svgEl.setAttribute("height",height);
+    svgEl.style.display="block"; svgEl.style.minWidth = width+"px";
+    for (var g=0; g<=steps/groupSize; g++) {
+      var x = labelW + g*groupSize*cellW;
+      var line = document.createElementNS(svgNS,"line");
+      line.setAttribute("x1",x); line.setAttribute("x2",x); line.setAttribute("y1",padTop-8); line.setAttribute("y2",padTop+rows.length*cellH);
+      line.setAttribute("class","grid-line"); line.setAttribute("stroke-width", (g===steps/groupSize/2)?2.2:1.4);
+      svgEl.appendChild(line);
+    }
+    rows.forEach(function(row,ri){
+      var y = padTop + ri*cellH + cellH/2;
+      var lbl = document.createElementNS(svgNS,"text"); lbl.setAttribute("x",0); lbl.setAttribute("y",y+4); lbl.setAttribute("class","axis-tick"); lbl.setAttribute("font-weight","700"); lbl.textContent=row.label;
+      svgEl.appendChild(lbl);
+      var base = document.createElementNS(svgNS,"line"); base.setAttribute("x1",labelW); base.setAttribute("x2",labelW+steps*cellW); base.setAttribute("y1",y); base.setAttribute("y2",y); base.setAttribute("class","grid-line"); base.setAttribute("stroke-width",1);
+      svgEl.appendChild(base);
+      for (var s=0; s<steps; s++) {
+        var cx = labelW + s*cellW + cellW/2;
+        var isAccent = row.accents && row.accents.indexOf(s)!==-1;
+        if (row.hits.indexOf(s)!==-1) {
+          var c = document.createElementNS(svgNS,"circle"); c.setAttribute("cx",cx); c.setAttribute("cy",y); c.setAttribute("r", isAccent?11:8);
+          c.setAttribute("fill", row.label==="L" ? getComputedStyle(document.documentElement).getPropertyValue('--amber-700') : getComputedStyle(document.documentElement).getPropertyValue('--cue'));
+          svgEl.appendChild(c);
+        } else {
+          var tick = document.createElementNS(svgNS,"circle"); tick.setAttribute("cx",cx); tick.setAttribute("cy",y); tick.setAttribute("r",1.8);
+          tick.setAttribute("fill", getComputedStyle(document.documentElement).getPropertyValue('--line'));
+          svgEl.appendChild(tick);
+        }
+      }
+    });
+    container.appendChild(svgEl);
+  }
+  function patternByLetter(letter) { for (var i=0;i<PATTERNS.length;i++) if (PATTERNS[i].letter===letter) return PATTERNS[i]; return null; }
+
+  // ================= LIVE MODE =================
+  var player = document.getElementById("player");
+  var lastPrimary = null;
+
+  function actAt(t) { for (var i=0;i<ACTS.length;i++) if (t>=ACTS[i].start && t<=ACTS[i].end) return ACTS[i]; return ACTS[ACTS.length-1]; }
+  function timelineAt(t) {
+    var cur = TIMELINE[0];
+    for (var i=0;i<TIMELINE.length;i++) { if (TIMELINE[i].sec<=t) cur=TIMELINE[i]; else break; }
+    return cur;
+  }
+  function timelineNext(t) { for (var i=0;i<TIMELINE.length;i++) if (TIMELINE[i].sec>t) return TIMELINE[i]; return null; }
+
+  function renderActCues(act, t) {
+    var list = document.getElementById("actCuesList");
+    list.innerHTML = "";
+    act.cues.forEach(function(c) {
+      var li = document.createElement("li");
+      var isLeadCue = /^\d{1,2}:\d{2}/.test(c) || c.indexOf("ты ведёшь")!==-1;
+      li.textContent = c;
+      list.appendChild(li);
+    });
+  }
+
+  function updateLive() {
+    var t = player.currentTime || 0;
+    document.getElementById("elapsedMin").textContent = String(Math.floor(t/60)).padStart(2,"0");
+    document.getElementById("elapsedSec").textContent = String(Math.floor(t%60)).padStart(2,"0");
+
+    var act = actAt(t);
+    document.getElementById("actBadge").textContent = "АКТ " + act.n + "/7 · " + act.chip;
+    document.getElementById("actTitleLive").textContent = act.title;
+
+    var tl = timelineAt(t);
+    document.getElementById("liveLetter").textContent = tl.primary || "—";
+    document.getElementById("liveCueText").textContent = tl.text;
+
+    var nxt = timelineNext(t);
+    document.getElementById("nextChange").textContent = nxt ? ("далее в " + nxt.t + " — " + nxt.text) : "финал сета";
+
+    if (tl.primary !== lastPrimary) {
+      lastPrimary = tl.primary;
+      var wrap = document.getElementById("liveGridWrap");
+      if (tl.primary) {
+        var p = patternByLetter(tl.primary);
+        renderPatternGrid(wrap, p.stages[0], "liveGridPlayhead");
+      } else {
+        wrap.innerHTML = '<p style="color:var(--ink-3); font-size:13px; margin:8px 0;">пауза / без цикла - смотри текст выше</p>';
+      }
+      renderActCues(act, t);
+    }
+    movePlayhead(t);
+  }
+
+  // mini energy chart
+  var VBW=640, VBH=130, PLOT_TOP=8, PLOT_BOTTOM=100, PLOT_H=PLOT_BOTTOM-PLOT_TOP;
+  function xOf(t){ return (t/DURATION)*VBW; }
+  function yOf(v){ return PLOT_BOTTOM - v*PLOT_H; }
+  var chartBuilt = false, playheadLine=null, playheadDot=null;
+  function buildMiniChart() {
+    var svg = document.getElementById("miniChart");
+    var pts = DATA.map(function(p){ return xOf(p[0])+","+yOf(p[1]); });
+    var line = document.createElementNS(svgNS,"path");
+    line.setAttribute("d","M"+pts.join(" L"));
+    line.setAttribute("fill","none"); line.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue('--amber-700')); line.setAttribute("stroke-width","2");
+    svg.appendChild(line);
+    ACTS.forEach(function(a){
+      if (a.n>1) {
+        var d = document.createElementNS(svgNS,"line");
+        d.setAttribute("x1",xOf(a.start)); d.setAttribute("x2",xOf(a.start)); d.setAttribute("y1",PLOT_TOP); d.setAttribute("y2",PLOT_BOTTOM);
+        d.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue('--line')); d.setAttribute("stroke-dasharray","2 3");
+        svg.appendChild(d);
+      }
+    });
+    for (var m=0; m<=Math.floor(DURATION/60); m+=10) {
+      var t = document.createElementNS(svgNS,"text"); t.setAttribute("class","axis-tick"); t.setAttribute("x",xOf(m*60)); t.setAttribute("y",PLOT_BOTTOM+14); t.textContent=m+":00";
+      svg.appendChild(t);
+    }
+    playheadLine = document.createElementNS(svgNS,"line");
+    playheadLine.setAttribute("y1",PLOT_TOP-4); playheadLine.setAttribute("y2",PLOT_BOTTOM);
+    playheadLine.setAttribute("stroke", getComputedStyle(document.documentElement).getPropertyValue('--amber-500')); playheadLine.setAttribute("stroke-width","2.5");
+    svg.appendChild(playheadLine);
+    playheadDot = document.createElementNS(svgNS,"circle"); playheadDot.setAttribute("r","4.5"); playheadDot.setAttribute("fill", getComputedStyle(document.documentElement).getPropertyValue('--amber-500'));
+    svg.appendChild(playheadDot);
+    chartBuilt = true;
+  }
+  function movePlayhead(t) {
+    if (!chartBuilt) buildMiniChart();
+    var x = xOf(Math.min(t, DURATION));
+    var idx = Math.min(DATA.length-1, Math.max(0, Math.round(t/24)));
+    var y = yOf(DATA[idx] ? DATA[idx][1] : 0);
+    playheadLine.setAttribute("x1",x); playheadLine.setAttribute("x2",x);
+    playheadDot.setAttribute("cx",x); playheadDot.setAttribute("cy",y);
+  }
+
+  player.addEventListener("timeupdate", updateLive);
+  player.addEventListener("loadedmetadata", updateLive);
+  player.addEventListener("seeked", updateLive);
+  buildMiniChart();
+  updateLive();
+
+  document.getElementById("jbBack10").addEventListener("click", function(){ player.currentTime = Math.max(0, player.currentTime-10); });
+  document.getElementById("jbBack3").addEventListener("click", function(){ player.currentTime = Math.max(0, player.currentTime-3); });
+  document.getElementById("jbFwd3").addEventListener("click", function(){ player.currentTime = player.currentTime+3; });
+  document.getElementById("jbFwd10").addEventListener("click", function(){ player.currentTime = player.currentTime+10; });
+  document.getElementById("jbZero").addEventListener("click", function(){ player.currentTime = 0; });
+
+  // ---- metronome overlay (~120 BPM, aligned to real playback position) ----
+  var metroOn = false, metroCtx = null, metroTimer = null, metroBpm = 120;
+  function metroClick(time, accent) {
+    var osc = metroCtx.createOscillator(), gain = metroCtx.createGain();
+    osc.connect(gain); gain.connect(metroCtx.destination);
+    osc.type = "sine"; osc.frequency.setValueAtTime(accent?1200:800, time);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(accent?0.35:0.2, time+0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time+0.05);
+    osc.start(time); osc.stop(time+0.06);
+  }
+  function metroScheduler() {
+    if (!metroOn || player.paused) return;
+    var beatDur = 60/metroBpm;
+    var nowAudio = player.currentTime;
+    var ctxNow = metroCtx.currentTime;
+    // phase-align: next beat boundary relative to audio position
+    var beatsSoFar = Math.ceil(nowAudio/beatDur);
+    var nextBeatAudioTime = beatsSoFar*beatDur;
+    var deltaSec = nextBeatAudioTime - nowAudio;
+    var beatIndexMod4 = beatsSoFar % 4;
+    metroClick(ctxNow + Math.max(0.01,deltaSec), beatIndexMod4===0);
+    metroTimer = setTimeout(metroScheduler, Math.max(20, deltaSec*1000*0.9));
+  }
+  document.getElementById("metroToggle").addEventListener("click", function(){
+    metroOn = !metroOn;
+    this.textContent = metroOn ? "🥁 Клик-метроном: вкл" : "🥁 Клик-метроном: выкл";
+    this.classList.toggle("on", metroOn);
+    if (metroOn) {
+      if (!metroCtx) { var AC = window.AudioContext||window.webkitAudioContext; metroCtx = new AC(); }
+      if (metroCtx.state!=="running") metroCtx.resume();
+      metroScheduler();
+    } else if (metroTimer) { clearTimeout(metroTimer); }
+  });
+  player.addEventListener("play", function(){ if (metroOn) metroScheduler(); });
+  player.addEventListener("pause", function(){ if (metroTimer) clearTimeout(metroTimer); });
+  player.addEventListener("seeked", function(){ if (metroOn && !player.paused) { if (metroTimer) clearTimeout(metroTimer); metroScheduler(); } });
+
+  // ================= PRACTICE MODE (isolated pattern drill) =================
+  var currentPatternIdx = 3, currentStageIdx = 0, practicePlaying = false;
+  var audioCtx=null, schedulerTimer=null, next8thTime=0, current8th=0, lookahead=25, scheduleAheadTime=0.12, bpm=70;
+
+  var picker = document.getElementById("patternPicker");
+  PATTERNS.forEach(function(p,idx){ var b=document.createElement("button"); b.className="pat-btn"+(idx===currentPatternIdx?" active":""); b.textContent=p.letter; b.addEventListener("click",function(){selectPattern(idx);}); picker.appendChild(b); });
+  var stagePicker = document.getElementById("stagePicker");
+  [1,2,3].forEach(function(n,idx){ var b=document.createElement("button"); b.className="stage-btn"+(idx===0?" active":""); b.textContent="стадия "+n; b.addEventListener("click",function(){selectStage(idx);}); stagePicker.appendChild(b); });
+
+  function selectStage(idx){ currentStageIdx=idx; Array.prototype.forEach.call(stagePicker.children,function(btn,i){btn.classList.toggle("active",i===idx);}); renderCurrentPattern(); }
+  function renderCurrentPattern(){ var p=PATTERNS[currentPatternIdx]; var stage=p.stages[currentStageIdx]||p.stages[0]; document.getElementById("patTitle").textContent=p.letter+" · "+p.name; document.getElementById("patDesc").textContent=p.desc; renderPatternGrid(document.getElementById("practiceGridWrap"), stage, "practicePlayhead"); }
+  function selectPattern(idx){ currentPatternIdx=idx; currentStageIdx=0; Array.prototype.forEach.call(picker.children,function(btn,i){btn.classList.toggle("active",i===idx);}); var hasStages=PATTERNS[idx].stages.length>1; stagePicker.classList.toggle("show",hasStages); if(hasStages) Array.prototype.forEach.call(stagePicker.children,function(btn,i){btn.classList.toggle("active",i===0);}); renderCurrentPattern(); }
+  selectPattern(currentPatternIdx);
+
+  var tempoSlider=document.getElementById("tempoSlider"), tempoVal=document.getElementById("tempoVal");
+  tempoSlider.addEventListener("input",function(){ bpm=parseInt(tempoSlider.value,10); tempoVal.textContent=bpm+" BPM"; });
+  document.getElementById("tempoReset").addEventListener("click",function(){ bpm=120; tempoSlider.value=120; tempoVal.textContent="120 BPM"; });
+  tempoVal.textContent = bpm+" BPM";
+
+  function setPracticeAudioStatus(text){ document.getElementById("practiceAudioStatus").textContent = text; }
+  function ensurePracticeAudio(){
+    if (!audioCtx) { var AC=window.AudioContext||window.webkitAudioContext; if(!AC){setPracticeAudioStatus("звук: браузер не поддерживает Web Audio"); return Promise.reject();} audioCtx=new AC(); }
+    try { var buf=audioCtx.createBuffer(1,1,22050); var src=audioCtx.createBufferSource(); src.buffer=buf; src.connect(audioCtx.destination); src.start(0); } catch(e){}
+    if (audioCtx.state==="running"){ setPracticeAudioStatus("звук: включён"); return Promise.resolve(); }
+    setPracticeAudioStatus("звук: запускаю…");
+    return audioCtx.resume().then(function(){ setPracticeAudioStatus(audioCtx.state==="running"?"звук: включён":"звук: нажми play ещё раз"); });
+  }
+  function playClick(time,kind){
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain(); osc.connect(gain); gain.connect(audioCtx.destination);
+    var freq=90,dur=0.16,peak=0.9,type="sine";
+    if(kind==="low"){freq=85;dur=0.17;peak=0.9;type="sine";}
+    if(kind==="high"){freq=520;dur=0.06;peak=0.5;type="triangle";}
+    if(kind==="accent"){freq=640;dur=0.1;peak=0.75;type="triangle";}
+    osc.type=type; osc.frequency.setValueAtTime(freq,time);
+    if(kind==="low"||kind==="accent") osc.frequency.exponentialRampToValueAtTime(45,time+dur);
+    gain.gain.setValueAtTime(0.0001,time); gain.gain.exponentialRampToValueAtTime(peak,time+0.005); gain.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+    osc.start(time); osc.stop(time+dur+0.02);
+  }
+  function kindFor(row,stepIndex){ var isAccent=row.accents&&row.accents.indexOf(stepIndex)!==-1; if(isAccent) return "accent"; return row.label==="L"?"low":"high"; }
+  function scheduleStep(stage,stepIndex,time){
+    stage.rows.forEach(function(row){ if(row.hits.indexOf(stepIndex)!==-1) playClick(time,kindFor(row,stepIndex)); });
+    var delayMs=Math.max(0,(time-audioCtx.currentTime)*1000);
+    setTimeout(function(){ movePracticePlayhead(stepIndex); }, delayMs);
+  }
+  function movePracticePlayhead(stepIndex){
+    var svg = document.getElementById("practiceGridWrap").querySelector("svg"); if(!svg) return;
+  }
+  function scheduler(){
+    while(next8thTime < audioCtx.currentTime+scheduleAheadTime){
+      var p=PATTERNS[currentPatternIdx]; var stage=p.stages[currentStageIdx]||p.stages[0];
+      scheduleStep(stage,current8th,next8thTime);
+      var secondsPerStep=60.0/bpm/2; next8thTime+=secondsPerStep; current8th=(current8th+1)%8;
+    }
+    schedulerTimer=setTimeout(scheduler,lookahead);
+  }
+  var practicePlayBtn=document.getElementById("practicePlayBtn");
+  function startPractice(){
+    practicePlaying=true; practicePlayBtn.textContent="⏸ Стоп"; practicePlayBtn.classList.add("playing");
+    ensurePracticeAudio().then(function(){ if(!practicePlaying) return; current8th=0; next8thTime=audioCtx.currentTime+0.05; scheduler(); }).catch(function(){});
+  }
+  function stopPractice(){
+    practicePlaying=false; if(schedulerTimer) clearTimeout(schedulerTimer);
+    practicePlayBtn.textContent="▶ Играть паттерн"; practicePlayBtn.classList.remove("playing");
+  }
+  practicePlayBtn.addEventListener("click", function(){ if(practicePlaying) stopPractice(); else startPractice(); });
+
+})();
+</script>
+</body>
+</html>
