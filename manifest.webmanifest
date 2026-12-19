@@ -1,0 +1,15 @@
+{
+  "name": "Бас ведёт - Romb Drums",
+  "short_name": "Бас ведёт",
+  "description": "Тренажёр партии басовых томов для Romb Drums",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#110F17",
+  "theme_color": "#110F17",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
