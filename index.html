@@ -619,6 +619,25 @@
   .svg-roll-text { fill: var(--amber-strong); font-size: 13px; font-weight: 800; }
   .svg-step-hl { fill: var(--amber); fill-opacity: 0.22; stroke: var(--amber); stroke-width: 1.5; stroke-opacity: 0.5; }
   .svg-step-line { stroke: var(--amber-strong); stroke-width: 2; stroke-opacity: 0.65; }
+  .svg-sheet-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+  .svg-sheet-bg-now { fill: var(--surface); stroke: var(--amber); stroke-width: 1.8; }
+  .svg-sheet-bg-now-show { fill: var(--surface); stroke: var(--stick); stroke-width: 1.8; }
+  .svg-sheet-bg-now-lead { fill: var(--surface); stroke: var(--teal); stroke-width: 1.8; }
+  .svg-sheet-bg-now-rest { fill: var(--rest-bg); stroke: var(--border-strong); stroke-width: 1.4; }
+  .svg-sheet-bg-trans { fill: var(--teal-bg); stroke: var(--teal); stroke-width: 1.4; }
+  .svg-sheet-bg-trans-show { fill: var(--stick-bg); stroke: var(--stick); stroke-width: 1.4; }
+  .svg-sheet-bg-rest { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }
+  .svg-sheet-stripe-play { fill: var(--amber); }
+  .svg-sheet-stripe-show { fill: var(--stick); }
+  .svg-sheet-stripe-lead { fill: var(--teal); }
+  .svg-sheet-stripe-rest { fill: var(--ink-3); opacity: 0.5; }
+  .svg-sheet-tag { fill: var(--ink-3); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+  .svg-sheet-tag-now { fill: var(--amber-strong); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+  .svg-sheet-tag-lead { fill: var(--teal-strong); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+  .svg-sheet-tag-show { fill: var(--stick); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; }
+  .svg-sheet-code { fill: var(--ink); font-size: 12px; font-weight: 800; }
+  .svg-sheet-sub { fill: var(--ink-2); font-size: 11px; font-weight: 700; }
+  .svg-sheet-rest-text { fill: var(--ink-3); font-size: 12px; font-weight: 700; }
   .svg-chart-area { fill: var(--amber); opacity: 0.14; }
   .svg-chart-line { fill: none; stroke: var(--amber-strong); stroke-width: 2.2; stroke-linejoin: round; }
   .svg-chart-div { stroke: var(--line); stroke-dasharray: 3 3; }
@@ -1264,7 +1283,7 @@
           </div>
 
           <div class="grid-header">
-            <span class="grid-caption" id="liveGridCaption">Нотная сетка (8-е доли: 1 &amp; 2 &amp; 3 &amp; 4 &amp;)</span>
+            <span class="grid-caption" id="liveGridCaption">Ноты: сейчас + 4 такта вперёд</span>
             <span class="bar-badge is-rest" id="liveBarBadge">пауза</span>
           </div>
           <div class="grid-wrap" id="liveGridWrap"></div>
@@ -2129,6 +2148,426 @@
     return { labelW: labelW, cellW: cellW, steps: steps, barCount: bars.length, prefix: prefix };
   }
 
+  // ---------- Live 5-bar Lookahead Sheet (current bar + 4 bars ahead) ----------
+  function shortSubLabel(st, isRest) {
+    if (isRest) {
+      if (st.cue && st.cue.altPair) return "ответ девочек";
+      if (st.cue && st.cue.everyBars) return "отдых в фразе";
+      return "пауза / слушай перкуссию";
+    }
+    if (st.code === "S") return st.activeBarIdx === 0 ? "зал + палки вверх" : "самба-регги ответ";
+    if (st.code === "D") return st.activeBarIdx === 0 ? "афро-толчок" : "разворот + fL";
+    if (st.code === "C") return "сигнал! вверх палки";
+    if (st.code === "E") return "билд · стадия " + (st.stageIdx + 1) + "/3";
+    if (st.code === "A") return "глушёный x + кач";
+    if (st.code === "B") return "ход с перекатом";
+    if (st.code === "FL_STOP") return "общий fL + X, стоп";
+    if (st.code === "FINALE") return "финал + палки X";
+    if (st.code === "L_ONE") return "один удар L";
+    if (st.code === "L13") return "L на 1 и 3";
+    if (st.code === "L4") return "четверти L";
+    if (st.code === "H4") return "тихий пульс H";
+    return st.barLabel || "";
+  }
+
+  function buildLiveLookaheadBars(elapsed) {
+    var st0 = resolveLiveState(elapsed);
+    var effBpm = getEffectiveLiveBpm(elapsed);
+    var barDur = (60.0 / effBpm) * 4;
+    var curBarInCue = Math.floor(Math.max(0, elapsed - st0.cueStart) / barDur);
+    var curBarStart = st0.cueStart + curBarInCue * barDur;
+    var prevCueSec = st0.cueStart;
+    var entries = [];
+
+    for (var offset = 0; offset < 5; offset++) {
+      var barStart = curBarStart + offset * barDur;
+      var barEnd = barStart + barDur;
+
+      if (offset > 0 && barStart >= duration - 0.1) {
+        entries.push({ isEnd: true, offset: offset, tag: "ФИНАЛ", code: "СТОП", subLabel: "конец сета", isRest: true, isTransition: false });
+        continue;
+      }
+
+      var st = st0;
+      var isTransition = false;
+      var transTime = "";
+
+      if (offset > 0) {
+        var enteredCue = null;
+        for (var ci = 0; ci < TIMELINE.length; ci++) {
+          var tc = TIMELINE[ci];
+          if (tc.sec > prevCueSec && tc.sec > curBarStart + 0.05 && tc.sec >= barStart - 0.08 && tc.sec < barEnd - 0.12) {
+            enteredCue = tc;
+            break;
+          }
+        }
+        if (enteredCue) {
+          isTransition = true;
+          transTime = enteredCue.t;
+          prevCueSec = enteredCue.sec;
+          st = resolveLiveState(Math.min(duration - 0.01, enteredCue.sec + 0.05));
+        } else {
+          st = resolveLiveState(Math.min(duration - 0.01, barStart + 0.05));
+          if (st.cueStart > prevCueSec) {
+            isTransition = true;
+            transTime = st.cue.t;
+            prevCueSec = st.cueStart;
+          }
+        }
+      }
+
+      var barObj = st.bars ? (st.bars[st.activeBarIdx] || st.bars[0]) : null;
+      var isRest = st.isRest || !barObj;
+      var tag = offset === 0 ? "СЕЙЧАС" : (isTransition ? ("▶ " + transTime) : ("+" + offset));
+      entries.push({
+        isEnd: false,
+        offset: offset,
+        tag: tag,
+        code: isRest ? "ПАУЗА" : st.badgeText,
+        stCode: st.code,
+        stageIdx: st.stageIdx,
+        activeBarIdx: st.activeBarIdx,
+        bar: barObj,
+        subLabel: shortSubLabel(st, isRest),
+        isRest: isRest,
+        isTransition: isTransition,
+        isShow: !!st.isShow,
+        isCommand: !!st.isCommand || !!st.isBuild
+      });
+    }
+    return entries;
+  }
+
+  function renderLiveSheet(container, entries, prefix) {
+    container.innerHTML = "";
+    var steps = 8;
+    var labelW = 28;
+    var cellW = 54;
+    var padRight = 10;
+    var width = labelW + steps * cellW + padRight;
+    var topHeaderH = 20;
+    var rowGap = 6;
+    var innerPadX = 4;
+    var beatLabels = ["1", "&", "2", "&", "3", "&", "4", "&"];
+
+    // Compute dynamic vertical layout for all 5 rows
+    var yCursor = topHeaderH;
+    var layout = [];
+    entries.forEach(function(e, idx) {
+      var isNow = idx === 0;
+      var headH = 19;
+      var bodyH, rowH = 0, rowsCount = 0;
+      if (e.isRest || e.isEnd || !e.bar) {
+        bodyH = isNow ? 32 : 24;
+      } else {
+        rowsCount = e.bar.rows.length;
+        rowH = isNow ? 34 : 27;
+        bodyH = rowsCount * rowH + 10;
+      }
+      var cardH = headH + bodyH;
+      layout.push({ top: yCursor, headH: headH, bodyTop: yCursor + headH, bodyH: bodyH, rowH: rowH, rowsCount: rowsCount, cardH: cardH });
+      yCursor += cardH + (idx < entries.length - 1 ? rowGap : 4);
+    });
+    var totalH = yCursor;
+
+    var svgEl = document.createElementNS(svgNS, "svg");
+    svgEl.setAttribute("viewBox", "0 0 " + width + " " + totalH);
+    svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svgEl.setAttribute("role", "img");
+    svgEl.setAttribute("aria-label", "Лента нот: текущий такт и 4 такта вперёд");
+
+    // Shared beat header: 1 & 2 & 3 & 4 &
+    for (var s = 0; s < steps; s++) {
+      var cx = labelW + s * cellW + cellW / 2;
+      var bt = document.createElementNS(svgNS, "text");
+      bt.setAttribute("x", cx);
+      bt.setAttribute("y", 15);
+      bt.setAttribute("text-anchor", "middle");
+      bt.setAttribute("class", (s % 2 === 0) ? "svg-beat-num" : "svg-and-num");
+      bt.textContent = beatLabels[s];
+      svgEl.appendChild(bt);
+    }
+
+    var opacities = [1, 0.95, 0.89, 0.83, 0.77];
+
+    entries.forEach(function(e, idx) {
+      var ly = layout[idx];
+      var isNow = idx === 0;
+      var grp = document.createElementNS(svgNS, "g");
+      grp.setAttribute("class", "svg-sheet-row");
+      grp.setAttribute("data-offset", String(idx));
+      if (idx > 0) grp.setAttribute("opacity", String(opacities[idx] || 0.77));
+
+      // Row card background
+      var bg = document.createElementNS(svgNS, "rect");
+      bg.setAttribute("x", innerPadX);
+      bg.setAttribute("y", ly.top);
+      bg.setAttribute("width", width - innerPadX * 2);
+      bg.setAttribute("height", ly.cardH);
+      bg.setAttribute("rx", 10);
+      var bgCls = "svg-sheet-bg";
+      if (isNow) {
+        if (e.isRest) bgCls = "svg-sheet-bg-now-rest";
+        else if (e.isShow) bgCls = "svg-sheet-bg-now-show";
+        else if (e.isCommand) bgCls = "svg-sheet-bg-now-lead";
+        else bgCls = "svg-sheet-bg-now";
+      } else if (e.isTransition && !e.isRest) {
+        bgCls = e.isShow ? "svg-sheet-bg-trans-show" : "svg-sheet-bg-trans";
+      } else if (e.isRest || e.isEnd) {
+        bgCls = "svg-sheet-bg-rest";
+      }
+      bg.setAttribute("class", bgCls);
+      grp.appendChild(bg);
+
+      // Left accent stripe
+      var stripe = document.createElementNS(svgNS, "rect");
+      stripe.setAttribute("x", innerPadX);
+      stripe.setAttribute("y", ly.top);
+      stripe.setAttribute("width", isNow ? 5 : 3.5);
+      stripe.setAttribute("height", ly.cardH);
+      stripe.setAttribute("rx", 2.5);
+      stripe.setAttribute("class", e.isRest || e.isEnd ? "svg-sheet-stripe-rest" : (e.isShow ? "svg-sheet-stripe-show" : (e.isCommand ? "svg-sheet-stripe-lead" : "svg-sheet-stripe-play")));
+      grp.appendChild(stripe);
+
+      // Row header strip (tag + code + short subLabel)
+      var headY = ly.top + 14;
+      var tagCls = "svg-sheet-tag";
+      if (isNow && !e.isRest) tagCls = e.isShow ? "svg-sheet-tag-show" : (e.isCommand ? "svg-sheet-tag-lead" : "svg-sheet-tag-now");
+      else if (e.isTransition && !e.isRest) tagCls = e.isShow ? "svg-sheet-tag-show" : "svg-sheet-tag-lead";
+
+      var tagEl = document.createElementNS(svgNS, "text");
+      tagEl.setAttribute("x", 15);
+      tagEl.setAttribute("y", headY);
+      tagEl.setAttribute("class", tagCls);
+      tagEl.textContent = e.tag;
+      grp.appendChild(tagEl);
+
+      var codeX = e.isTransition ? 76 : (isNow ? 74 : 40);
+      var codeEl = document.createElementNS(svgNS, "text");
+      codeEl.setAttribute("x", codeX);
+      codeEl.setAttribute("y", headY);
+      codeEl.setAttribute("class", "svg-sheet-code");
+      codeEl.textContent = e.code;
+      grp.appendChild(codeEl);
+
+      if (e.subLabel && !e.isRest && !e.isEnd) {
+        var subEl = document.createElementNS(svgNS, "text");
+        subEl.setAttribute("x", width - 14);
+        subEl.setAttribute("y", headY);
+        subEl.setAttribute("text-anchor", "end");
+        subEl.setAttribute("class", "svg-sheet-sub");
+        subEl.textContent = e.subLabel;
+        grp.appendChild(subEl);
+      }
+
+      // Highlight column ONLY on Row 0 (СЕЙЧАС) behind notes
+      if (isNow && !e.isRest && !e.isEnd && e.bar) {
+        var hl = document.createElementNS(svgNS, "rect");
+        hl.setAttribute("id", prefix + "Col0");
+        hl.setAttribute("x", labelW);
+        hl.setAttribute("y", ly.bodyTop + 2);
+        hl.setAttribute("width", cellW);
+        hl.setAttribute("height", ly.bodyH - 4);
+        hl.setAttribute("rx", 7);
+        hl.setAttribute("class", "svg-step-hl");
+        hl.style.visibility = "hidden";
+        grp.appendChild(hl);
+
+        var vLinePh = document.createElementNS(svgNS, "line");
+        vLinePh.setAttribute("id", prefix + "Line0");
+        vLinePh.setAttribute("x1", labelW);
+        vLinePh.setAttribute("x2", labelW);
+        vLinePh.setAttribute("y1", ly.bodyTop + 2);
+        vLinePh.setAttribute("y2", ly.bodyTop + ly.bodyH - 2);
+        vLinePh.setAttribute("class", "svg-step-line");
+        vLinePh.style.visibility = "hidden";
+        grp.appendChild(vLinePh);
+      }
+
+      // Row body
+      if (e.isRest || e.isEnd || !e.bar) {
+        var midY = ly.bodyTop + ly.bodyH / 2;
+        var rDash = document.createElementNS(svgNS, "line");
+        rDash.setAttribute("x1", labelW);
+        rDash.setAttribute("x2", labelW + steps * cellW);
+        rDash.setAttribute("y1", midY);
+        rDash.setAttribute("y2", midY);
+        rDash.setAttribute("class", "svg-grid-line");
+        rDash.setAttribute("stroke-dasharray", "4 5");
+        grp.appendChild(rDash);
+
+        var rTxt = document.createElementNS(svgNS, "text");
+        rTxt.setAttribute("x", labelW + (steps * cellW) / 2);
+        rTxt.setAttribute("y", midY + 4);
+        rTxt.setAttribute("text-anchor", "middle");
+        rTxt.setAttribute("class", "svg-sheet-rest-text");
+        rTxt.textContent = e.isEnd ? "Конец сета" : (e.subLabel || "пауза");
+        grp.appendChild(rTxt);
+      } else {
+        var rowsTop = ly.bodyTop + 8;
+        var rH = ly.rowH;
+        // Vertical beat lines
+        for (var g = 0; g <= steps / 2; g++) {
+          var gx = labelW + g * 2 * cellW;
+          var vl = document.createElementNS(svgNS, "line");
+          vl.setAttribute("x1", gx);
+          vl.setAttribute("x2", gx);
+          vl.setAttribute("y1", rowsTop - 2);
+          vl.setAttribute("y2", rowsTop + e.bar.rows.length * rH - 4);
+          var isMid = (g === 0 || g === 2 || g === 4);
+          vl.setAttribute("class", isMid ? "svg-bar-line" : "svg-grid-line");
+          vl.setAttribute("stroke-width", g === 2 ? 2.1 : (isMid ? 1.5 : 1));
+          grp.appendChild(vl);
+        }
+
+        e.bar.rows.forEach(function(row, ri) {
+          var y = rowsTop + ri * rH + rH / 2 - 2;
+          var rowCls = row.label === "L" ? "svg-row-L" : (row.label === "X" ? "svg-row-X" : "svg-row-H");
+
+          var lbl = document.createElementNS(svgNS, "text");
+          lbl.setAttribute("x", 16);
+          lbl.setAttribute("y", y + 4.5);
+          lbl.setAttribute("text-anchor", "middle");
+          lbl.setAttribute("font-size", isNow ? "13" : "11.5");
+          lbl.setAttribute("font-weight", "800");
+          lbl.setAttribute("class", rowCls);
+          lbl.textContent = row.label;
+          grp.appendChild(lbl);
+
+          var baseline = document.createElementNS(svgNS, "line");
+          baseline.setAttribute("x1", labelW);
+          baseline.setAttribute("x2", labelW + steps * cellW);
+          baseline.setAttribute("y1", y);
+          baseline.setAttribute("y2", y);
+          baseline.setAttribute("class", "svg-grid-line");
+          baseline.setAttribute("stroke-width", 1);
+          grp.appendChild(baseline);
+
+          var rAcc = isNow ? 12 : 10.5;
+          var rNorm = isNow ? 10 : 8.8;
+          var xSize = isNow ? 22 : 19;
+
+          for (var step = 0; step < steps; step++) {
+            var cxCell = labelW + step * cellW + cellW / 2;
+            var isHit = row.hits && row.hits.indexOf(step) !== -1;
+            var isMuted = row.muted && row.muted.indexOf(step) !== -1;
+            var isAccent = row.accents && row.accents.indexOf(step) !== -1;
+            var isRoll = row.rolls && row.rolls.indexOf(step) !== -1;
+            var isFlam = row.flams && row.flams.indexOf(step) !== -1;
+
+            if (isRoll) {
+              var rw = isNow ? 30 : 26, rh = isNow ? 22 : 19;
+              var rb = document.createElementNS(svgNS, "rect");
+              rb.setAttribute("x", cxCell - rw / 2);
+              rb.setAttribute("y", y - rh / 2);
+              rb.setAttribute("width", rw);
+              rb.setAttribute("height", rh);
+              rb.setAttribute("rx", 6);
+              rb.setAttribute("class", "svg-roll-box");
+              grp.appendChild(rb);
+              var rt = document.createElementNS(svgNS, "text");
+              rt.setAttribute("x", cxCell);
+              rt.setAttribute("y", y + 4);
+              rt.setAttribute("text-anchor", "middle");
+              rt.setAttribute("class", "svg-roll-text");
+              rt.setAttribute("font-size", isNow ? "12" : "10.5");
+              rt.textContent = "R";
+              grp.appendChild(rt);
+            } else if (isMuted) {
+              var mc = document.createElementNS(svgNS, "circle");
+              mc.setAttribute("cx", cxCell);
+              mc.setAttribute("cy", y);
+              mc.setAttribute("r", rNorm);
+              mc.setAttribute("class", "svg-muted-L");
+              grp.appendChild(mc);
+              var mt = document.createElementNS(svgNS, "text");
+              mt.setAttribute("x", cxCell);
+              mt.setAttribute("y", y + 3.8);
+              mt.setAttribute("text-anchor", "middle");
+              mt.setAttribute("class", "svg-muted-text-L");
+              mt.setAttribute("font-size", isNow ? "11" : "10");
+              mt.textContent = "x";
+              grp.appendChild(mt);
+            } else if (isHit) {
+              if (isFlam) {
+                var gr = document.createElementNS(svgNS, "circle");
+                gr.setAttribute("cx", cxCell - (isNow ? 16 : 14));
+                gr.setAttribute("cy", y + 3);
+                gr.setAttribute("r", isNow ? 4.8 : 4);
+                gr.setAttribute("class", row.label === "L" ? "svg-hit-L" : "svg-hit-H");
+                gr.setAttribute("opacity", "0.75");
+                grp.appendChild(gr);
+                var ft = document.createElementNS(svgNS, "text");
+                ft.setAttribute("x", cxCell - (isNow ? 16 : 14));
+                ft.setAttribute("y", y - 5);
+                ft.setAttribute("text-anchor", "middle");
+                ft.setAttribute("class", "svg-axis-tick");
+                ft.setAttribute("font-size", "9.5");
+                ft.textContent = "f";
+                grp.appendChild(ft);
+              }
+              if (row.label === "X") {
+                var sb = document.createElementNS(svgNS, "rect");
+                sb.setAttribute("x", cxCell - xSize / 2);
+                sb.setAttribute("y", y - xSize / 2);
+                sb.setAttribute("width", xSize);
+                sb.setAttribute("height", xSize);
+                sb.setAttribute("rx", 6);
+                sb.setAttribute("class", "svg-hit-X");
+                grp.appendChild(sb);
+                var xt = document.createElementNS(svgNS, "text");
+                xt.setAttribute("x", cxCell);
+                xt.setAttribute("y", y + 4);
+                xt.setAttribute("text-anchor", "middle");
+                xt.setAttribute("class", "svg-hit-text-X");
+                xt.setAttribute("font-size", isNow ? "11" : "10");
+                xt.textContent = "X";
+                grp.appendChild(xt);
+              } else {
+                var cc = document.createElementNS(svgNS, "circle");
+                cc.setAttribute("cx", cxCell);
+                cc.setAttribute("cy", y);
+                cc.setAttribute("r", isAccent ? rAcc : rNorm);
+                cc.setAttribute("class", row.label === "L" ? "svg-hit-L" : "svg-hit-H");
+                grp.appendChild(cc);
+                var it = document.createElementNS(svgNS, "text");
+                it.setAttribute("x", cxCell);
+                it.setAttribute("y", y + 3.8);
+                it.setAttribute("text-anchor", "middle");
+                it.setAttribute("class", row.label === "L" ? "svg-hit-text-L" : "svg-hit-text-H");
+                it.setAttribute("font-size", isNow ? "10.5" : "9.5");
+                it.textContent = row.label;
+                grp.appendChild(it);
+              }
+              if (isAccent) {
+                var ac = document.createElementNS(svgNS, "text");
+                ac.setAttribute("x", cxCell);
+                ac.setAttribute("y", y - (isNow ? 12.5 : 10.5));
+                ac.setAttribute("text-anchor", "middle");
+                ac.setAttribute("class", "svg-accent-mark");
+                ac.setAttribute("font-size", isNow ? "11" : "9.5");
+                ac.textContent = ">";
+                grp.appendChild(ac);
+              }
+            } else {
+              var rd = document.createElementNS(svgNS, "circle");
+              rd.setAttribute("cx", cxCell);
+              rd.setAttribute("cy", y);
+              rd.setAttribute("r", 2.4);
+              rd.setAttribute("class", "svg-rest-dot");
+              grp.appendChild(rd);
+            }
+          }
+        });
+      }
+
+      svgEl.appendChild(grp);
+    });
+
+    container.appendChild(svgEl);
+    return { labelW: labelW, cellW: cellW, steps: steps, barCount: 1, prefix: prefix };
+  }
+
   function moveGridPlayhead(geom, stepIndex, visible) {
     if (!geom) return;
     var activeBar = geom.barCount > 1 ? Math.floor((stepIndex % (geom.barCount * 8)) / 8) : 0;
@@ -2886,7 +3325,7 @@
     var barBadge = document.getElementById("liveBarBadge");
     barBadge.textContent = st.barLabel;
     barBadge.classList.toggle("is-rest", st.isRest);
-    document.getElementById("liveGridCaption").textContent = st.caption;
+    document.getElementById("liveGridCaption").textContent = "Ноты: сейчас + 4 такта вперёд";
 
     var nextEl = document.getElementById("nextChange");
     if (nextCue) {
@@ -2899,18 +3338,20 @@
       nextEl.textContent = "Финальный отрезок сета";
     }
 
-    // Re-render note grid only when pattern/stage changes
-    var gridKey = st.code + ":" + st.stageIdx;
+    // Re-render 5-bar rolling sheet only when any row changes
+    var entries = buildLiveLookaheadBars(elapsed);
+    var gridKey = entries.map(function(e) {
+      return e.isEnd ? "END" : (e.tag + "|" + e.stCode + "|" + e.stageIdx + "|" + e.activeBarIdx + "|" + (e.isRest ? 1 : 0));
+    }).join(";");
     if (gridKey !== lastLiveGridKey) {
       lastLiveGridKey = gridKey;
-      liveGeom = renderPatternGrid(document.getElementById("liveGridWrap"), st.bars, "livePh");
+      liveGeom = renderLiveSheet(document.getElementById("liveGridWrap"), entries, "livePh");
     }
 
-    // Live beat highlight on note grid (supports 2-bar D and S)
+    // Live beat highlight on Row 0 (СЕЙЧАС)
     var secPerStep = 60.0 / effBpm / 2;
     var stepInBar = Math.floor(Math.max(0, elapsed - st.cueStart + 0.001) / secPerStep) % 8;
-    var gridStep = st.activeBarIdx * 8 + stepInBar;
-    moveGridPlayhead(liveGeom, gridStep, !st.isRest);
+    moveGridPlayhead(liveGeom, stepInBar, !st.isRest);
 
     // Chart playhead
     var W = 640;
