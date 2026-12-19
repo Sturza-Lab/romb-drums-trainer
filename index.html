@@ -32,6 +32,10 @@
     --teal-strong: #0F524C;
     --teal-ink: #FFFFFF;
 
+    --stick: #7B3FA0;
+    --stick-ink: #FFFFFF;
+    --stick-bg: #F3EAF9;
+
     --alert-bg: #FBE9E6;
     --alert: #B83B2A;
     --rest-bg: #ECEAF3;
@@ -73,6 +77,10 @@
       --teal-strong: #87E3D7;
       --teal-ink: #04211E;
 
+      --stick: #D79EFF;
+      --stick-ink: #1F0D2E;
+      --stick-bg: #2F1D3D;
+
       --alert-bg: #3D1F1B;
       --alert: #F58474;
       --rest-bg: #2B263B;
@@ -111,6 +119,10 @@
     --teal: #58CFC0;
     --teal-strong: #87E3D7;
     --teal-ink: #04211E;
+
+    --stick: #D79EFF;
+    --stick-ink: #1F0D2E;
+    --stick-bg: #2F1D3D;
 
     --alert-bg: #3D1F1B;
     --alert: #F58474;
@@ -467,6 +479,10 @@
     background: var(--teal-bg);
     color: var(--teal-strong);
   }
+  .cue-letter.is-show {
+    background: var(--stick-bg);
+    color: var(--stick);
+  }
   .cue-letter.is-small {
     font-size: 22px;
   }
@@ -559,23 +575,37 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    margin-right: 5px;
+    margin-right: 4px;
     vertical-align: -1px;
+  }
+  .legend-muted {
+    background: var(--surface);
+    border: 2px solid var(--amber-strong);
+  }
+  .legend-stick {
+    border-radius: 3px;
+    background: var(--stick);
   }
 
   /* SVG semantic classes so light/dark toggle recolors instantly */
   .svg-grid-line { stroke: var(--line); }
   .svg-bar-line { stroke: var(--ink-3); opacity: 0.55; }
+  .svg-bar-caption { fill: var(--ink-2); font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
   .svg-axis-tick { fill: var(--ink-3); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .svg-beat-num { fill: var(--ink); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .svg-and-num { fill: var(--ink-3); font-size: 12px; font-weight: 700; }
   .svg-row-label { font-size: 15px; font-weight: 800; }
   .svg-row-L { fill: var(--amber-strong); }
   .svg-row-H { fill: var(--teal-strong); }
+  .svg-row-X { fill: var(--stick); }
   .svg-hit-L { fill: var(--amber-strong); }
   .svg-hit-H { fill: var(--teal); }
+  .svg-hit-X { fill: var(--stick); }
+  .svg-muted-L { fill: var(--surface); stroke: var(--amber-strong); stroke-width: 2.6; }
   .svg-hit-text-L { fill: #FFFFFF; font-size: 11px; font-weight: 800; }
   .svg-hit-text-H { fill: var(--teal-ink); font-size: 11px; font-weight: 800; }
+  .svg-hit-text-X { fill: var(--stick-ink); font-size: 12px; font-weight: 800; }
+  .svg-muted-text-L { fill: var(--amber-strong); font-size: 12px; font-weight: 800; }
   .svg-rest-dot { fill: var(--line); }
   .svg-accent-mark { fill: var(--ink); font-size: 14px; font-weight: 800; }
   .svg-roll-box { fill: var(--amber-bg); stroke: var(--amber-strong); stroke-width: 1.8; }
@@ -798,6 +828,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
     margin-top: 10px;
     padding-top: 10px;
     border-top: 1px dashed var(--border);
@@ -806,6 +837,33 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bpm-auto-btn {
+    min-height: 44px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .bpm-auto-btn.on {
+    background: var(--teal);
+    color: var(--teal-ink);
+    border-color: var(--teal);
+  }
+  .act-bpm-chip {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--teal-bg);
+    color: var(--teal-strong);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .bpm-mini {
     min-width: 48px;
@@ -945,6 +1003,7 @@
   }
   .cue-item-tag.tag-lead { background: var(--teal-bg); color: var(--teal-strong); }
   .cue-item-tag.tag-drop { background: var(--amber-bg); color: var(--amber-strong); }
+  .cue-item-tag.tag-show { background: var(--stick-bg); color: var(--stick); }
   .cue-item-text {
     font-size: 13.5px;
     line-height: 1.3;
@@ -960,25 +1019,36 @@
   }
   .pattern-picker {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
     margin-bottom: 12px;
   }
   .pat-btn {
-    min-height: 54px;
+    min-height: 52px;
+    padding: 0 2px;
     border: 1.5px solid var(--border);
     background: var(--surface-2);
     color: var(--ink);
     font-family: "Avenir Next", "Century Gothic", ui-sans-serif, sans-serif;
     font-weight: 800;
-    font-size: 20px;
+    font-size: 19px;
     border-radius: 12px;
     cursor: pointer;
+  }
+  .pat-btn.is-show:not(.active) {
+    border-color: var(--stick);
+    color: var(--stick);
+    background: var(--stick-bg);
   }
   .pat-btn.active {
     background: var(--amber);
     color: var(--amber-ink);
     border-color: var(--amber);
+  }
+  .pat-btn.is-show.active {
+    background: var(--stick);
+    color: var(--stick-ink);
+    border-color: var(--stick);
   }
   .stage-picker {
     display: none;
@@ -1142,7 +1212,7 @@
 <div class="wrap">
   <header class="topbar">
     <div class="brand">
-      <p class="eyebrow">Romb Drums · партия басовых томов</p>
+      <p class="eyebrow">Romb Drums · Королева танцпола · v2</p>
       <h1>Бас ведёт</h1>
     </div>
     <button class="theme-btn" id="themeToggle" type="button" aria-label="Переключить тему оформления">Тёмная</button>
@@ -1150,7 +1220,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Режим тренажёра">
     <button class="tab-btn active" id="tabBtnLive" type="button" role="tab" aria-selected="true" aria-controls="panelLive">Веду сет</button>
-    <button class="tab-btn" id="tabBtnPractice" type="button" role="tab" aria-selected="false" aria-controls="panelPractice">Отработка A-E</button>
+    <button class="tab-btn" id="tabBtnPractice" type="button" role="tab" aria-selected="false" aria-controls="panelPractice">Отработка A-S</button>
   </nav>
 
   <!-- ===== LIVE SET MODE ===== -->
@@ -1173,6 +1243,7 @@
             <div class="elapsed"><span id="elapsedMin">00</span>:<span id="elapsedSec">00</span><span class="elapsed-dur" id="totalDur"> / 57:57</span></div>
             <div class="act-meta">
               <span class="act-badge" id="actBadge">Акт 1 из 8</span>
+              <span class="act-bpm-chip" id="actBpmChip">120 BPM</span>
               <span class="act-name" id="actTitleLive">появление низкого голоса</span>
             </div>
           </div>
@@ -1191,10 +1262,12 @@
           </div>
           <div class="grid-wrap" id="liveGridWrap"></div>
           <div class="legend" aria-hidden="true">
-            <span><i class="legend-dot" style="background:var(--amber-strong);"></i>L низкий том</span>
-            <span><i class="legend-dot" style="background:var(--teal);"></i>H высокий том</span>
+            <span><i class="legend-dot" style="background:var(--amber-strong);"></i>L низкий</span>
+            <span><i class="legend-dot legend-muted"></i>x глушёный</span>
+            <span><i class="legend-dot" style="background:var(--teal);"></i>H высокий</span>
+            <span><i class="legend-dot legend-stick"></i>X палки вверх</span>
             <span><b>&gt;</b> акцент</span>
-            <span><b>f</b> двойной удар (flam)</span>
+            <span><b>f</b> двойной</span>
             <span><b>R</b> дробь</span>
           </div>
 
@@ -1284,6 +1357,7 @@
                   <button class="bpm-mini" id="liveBpmDown" type="button" aria-label="Уменьшить темп клика на 1">−</button>
                   <span class="bpm-badge" id="liveBpmVal">120 BPM</span>
                   <button class="bpm-mini" id="liveBpmUp" type="button" aria-label="Увеличить темп клика на 1">+</button>
+                  <button class="bpm-auto-btn on" id="liveBpmAuto" type="button" aria-pressed="true">Авто</button>
                 </div>
               </div>
             </div>
@@ -1304,7 +1378,7 @@
           </div>
           <div class="filter-row">
             <button class="filter-btn active" id="filterAllBtn" type="button">Весь акт</button>
-            <button class="filter-btn" id="filterKeyBtn" type="button">Только C · E · D</button>
+            <button class="filter-btn" id="filterKeyBtn" type="button">Только C · E · D · S</button>
           </div>
           <ul class="cue-list" id="actCuesList"></ul>
         </div>
@@ -1330,26 +1404,29 @@
         </div>
         <div class="grid-wrap" id="practiceGridWrap"></div>
         <div class="legend" aria-hidden="true">
-          <span><i class="legend-dot" style="background:var(--amber-strong);"></i>L низкий том</span>
-          <span><i class="legend-dot" style="background:var(--teal);"></i>H высокий том</span>
+          <span><i class="legend-dot" style="background:var(--amber-strong);"></i>L низкий</span>
+          <span><i class="legend-dot legend-muted"></i>x глушёный</span>
+          <span><i class="legend-dot" style="background:var(--teal);"></i>H высокий</span>
+          <span><i class="legend-dot legend-stick"></i>X палки вверх</span>
           <span><b>&gt;</b> акцент</span>
+          <span><b>f</b> двойной</span>
           <span><b>R</b> дробь</span>
         </div>
 
         <div class="tempo-block">
           <div class="tempo-top">
             <span style="font-size:14px; font-weight:800; color:var(--ink-2);">Темп отработки</span>
-            <span class="tempo-val" id="tempoVal">70 BPM</span>
+            <span class="tempo-val" id="tempoVal">80 BPM</span>
           </div>
           <div class="tempo-controls">
             <button class="bpm-mini" id="tempoDownBtn" type="button" aria-label="Уменьшить темп на 5">−5</button>
-            <input type="range" id="tempoSlider" min="50" max="150" value="70" step="1" aria-label="Темп в ударах в минуту">
+            <input type="range" id="tempoSlider" min="50" max="150" value="80" step="1" aria-label="Темп в ударах в минуту">
             <button class="bpm-mini" id="tempoUpBtn" type="button" aria-label="Увеличить темп на 5">+5</button>
           </div>
           <div class="tempo-preset-row">
-            <button class="ctrl-btn" type="button" id="tempo70Btn">70 BPM</button>
-            <button class="ctrl-btn" type="button" id="tempo95Btn">95 BPM</button>
+            <button class="ctrl-btn" type="button" id="tempo80Btn">80 BPM</button>
             <button class="ctrl-btn" type="button" id="tempo120Btn">120 BPM</button>
+            <button class="ctrl-btn" type="button" id="tempo128Btn">128 BPM</button>
           </div>
         </div>
 
@@ -1365,7 +1442,7 @@
 
         <button class="play-btn" id="practicePlayBtn" type="button">▶ Играть паттерн</button>
         <p class="audio-status" id="practiceAudioStatus">Звук: не запущен</p>
-        <p class="hint">Звук рисунка - два тома (низкий = L, высокий = H). Начинай с удобного темпа и поднимай скорость, только когда рисунок ложится ровно. Для E переключай три стадии нарастания выше</p>
+        <p class="hint">Звук рисунка - низкий том L, глушение рукой x, высокий том H и щелчок палками вверх X. Начинай с удобного темпа и доводи до 128 BPM для финала. Для D и S переключай оба такта или каждый отдельно, для E - три стадии нарастания</p>
       </div>
     </div>
   </section>
@@ -1375,22 +1452,22 @@
     <h4>Сценические правила</h4>
     <ol>
       <li>Ты не копируешь кик диджея весь сет. Бас появляется как событие</li>
-      <li>Каждый C сопровождается видимым сигналом: подъём палки, разворот корпуса или взгляд девочкам</li>
-      <li>После сильного D максимум 8-16 тактов подряд, затем упрощение или пауза</li>
+      <li>Каждый C и X сопровождается видимым сигналом: подъём палок, разворот корпуса или взгляд девочкам</li>
+      <li>После сильного D максимум 8-16 тактов подряд, затем упрощение или пауза (в Актах 1-4 бережём масштаб и держим по 4 такта)</li>
       <li>На брейках сначала исчезает низкий том, потом высокий. На возврате наоборот: сигнал H, команда C, затем L на дроп</li>
       <li>Одна кульминация каждого крупного блока играется всеми тремя синхронно, остальные - в диалоге</li>
-      <li>Перед первой репетицией разучить A-E отдельно под метроном 120 BPM, затем прогнать только точки C/E/D по тайм-кодам</li>
+      <li>Перед первой репетицией разучить A-E и брейк S отдельно под метроном до 128 BPM (реальный темп финала), затем прогнать только точки C/E/D/S по тайм-кодам</li>
     </ol>
     <h4>Первая репетиция - 4 шага</h4>
     <ol>
       <li>Проход 1: только слушать и отмечать несовпавшие тайм-коды</li>
-      <li>Проход 2: играть лишь C, E и D - лидерский скелет (удобно через фильтр «Только C · E · D»)</li>
+      <li>Проход 2: играть лишь C, E, D и S - лидерский и шоу-скелет (удобно через фильтр «Только C · E · D · S»)</li>
       <li>Проход 3: добавить A и B, не превышая примерно 50% активного времени</li>
       <li>Записать видео полного прохода и по записи убрать всё, что не усиливает движение или сценическую картинку</li>
     </ol>
   </details>
 
-  <p class="footer-note">Схема партии собрана по утверждённому разбору «Бас ведёт» (8 актов, 80 точек переходов, основной пульс около 120 BPM, 4/4)</p>
+  <p class="footer-note">Схема партии v2 («Королева танцпола») по разбору «Бас ведёт»: 8 актов, 80 точек переходов, реальный разгон темпа 120 → 122 → 125 → 128 BPM, размер 4/4</p>
 </div>
 
 <script>
@@ -1398,7 +1475,9 @@
   var svgNS = "http://www.w3.org/2000/svg";
   var DEFAULT_DURATION = 3477.995;
   var duration = DEFAULT_DURATION;
-  var liveBpm = 120;
+  var autoActBpm = true;
+  var manualLiveBpm = 120;
+  var lastEffectiveBpm = 120;
   var READY_LEAD_SEC = 8;
   var SWITCH_WARN_SEC = 4;
 
@@ -1423,60 +1502,93 @@
     updateThemeButton();
   });
 
-  // ---------- Source-verified Patterns (grade ritmica, A-E + exact score motifs) ----------
+  // ---------- Source-verified Patterns v2 ("Королева танцпола", A-S + score motifs) ----------
   var PATTERNS = [
     {
       letter: "A",
-      name: "Heartbeat - основной грув",
-      desc: "Играть коротко, глубоко, не забивать кик. Низкий том на 1, высокий создаёт ответ",
-      stages: [{ steps: 8, rows: [
-        { label: "L", hits: [0, 4], accents: [], rolls: [], flams: [] },
-        { label: "H", hits: [3, 6], accents: [], rolls: [], flams: [] }
-      ]}]
+      name: "Heartbeat - гипнотический афро-кач",
+      desc: "Глубокий бас на 1, приглушённый x рукой на 2, синкопированный толчок L на 2& между киками диджея и высокий ответ H на 4",
+      bars: [
+        { label: "Такт 1", steps: 8, rows: [
+          { label: "L", hits: [0, 3], muted: [2], accents: [], rolls: [], flams: [] },
+          { label: "H", hits: [6], muted: [], accents: [], rolls: [], flams: [] }
+        ]}
+      ]
     },
     {
       letter: "B",
-      name: "Walk - движение вперёд",
-      desc: "Использовать во второй половине фразы и когда нужно поднять танцпол без полноценного дропа",
-      stages: [{ steps: 8, rows: [
-        { label: "L", hits: [0, 4], accents: [], rolls: [], flams: [] },
-        { label: "H", hits: [2, 5, 7], accents: [], rolls: [], flams: [] }
-      ]}]
+      name: "Walk - уверенный ход с перекатом",
+      desc: "На 3 остаётся воздух для кика диджея, а связка H L и двойной ответ H H толкают танцпол вперёд до 128 BPM",
+      bars: [
+        { label: "Такт 1", steps: 8, rows: [
+          { label: "L", hits: [0, 3], muted: [], accents: [], rolls: [], flams: [] },
+          { label: "H", hits: [2, 5, 6], muted: [], accents: [], rolls: [], flams: [] }
+        ]}
+      ]
     },
     {
       letter: "C",
       name: "Command - лидерский сигнал",
-      desc: "Один такт перед общим входом. Последний низкий удар - команда девочкам и визуальный сигнал корпусом",
-      stages: [{ steps: 8, rows: [
-        { label: "L", hits: [0, 2, 6, 7], accents: [7], rolls: [], flams: [] },
-        { label: "H", hits: [4, 5], accents: [], rolls: [], flams: [] }
-      ]}]
+      desc: "Два тяжёлых удара в грудь зала, высокий зов, мощный двойной fL на 4 и пустое 4& для взмаха палок вверх и взгляда девочкам",
+      bars: [
+        { label: "Такт 1", steps: 8, rows: [
+          { label: "L", hits: [0, 2, 6], muted: [], accents: [0, 2, 6], rolls: [], flams: [6] },
+          { label: "H", hits: [4, 5], muted: [], accents: [], rolls: [], flams: [] }
+        ]}
+      ]
     },
     {
       letter: "D",
-      name: "Drop - большой вход",
-      desc: "Играть 4 или 8 тактов после дропа. Затем перейти в A или уйти, чтобы сохранить масштаб",
-      stages: [{ steps: 8, rows: [
-        { label: "L", hits: [0, 4, 7], accents: [0, 4], rolls: [], flams: [] },
-        { label: "H", hits: [2, 3, 6], accents: [], rolls: [], flams: [] }
-      ]}]
+      name: "Drop - двухтактовая волна (вопрос + ответ)",
+      desc: "Такт 1 (афро-толчок 3-3-2) подбрасывает танцпол, такт 2 разворачивается в двойной fL на 4 с коротким вдохом на 4&",
+      isTwoBar: true,
+      bars: [
+        { label: "Такт 1 · афро-толчок", steps: 8, rows: [
+          { label: "L", hits: [0, 3], muted: [], accents: [0, 3], rolls: [], flams: [] },
+          { label: "H", hits: [6, 7], muted: [], accents: [], rolls: [], flams: [] }
+        ]},
+        { label: "Такт 2 · разворот", steps: 8, rows: [
+          { label: "L", hits: [0, 3, 6], muted: [], accents: [0, 3, 6], rolls: [], flams: [6] },
+          { label: "H", hits: [2, 5], muted: [], accents: [], rolls: [], flams: [] }
+        ]}
+      ]
     },
     {
       letter: "E",
-      name: "Roll up - билд (3 стадии)",
-      desc: "Трёхступенчатое нарастание на 4/8/16 тактов. Последнюю четверть перед дропом оставь пустой, если в треке есть собственный удар",
+      name: "Roll up - билд с паузой-подвешиванием",
+      desc: "Трёхступенчатое нарастание. В финальной стадии: дробь R, удар fL на 3, резкая тишина и палки вверх X на 4 перед дропом",
       stages: [
-        { label: "Стадия 1", steps: 8, rows: [
-          { label: "L", hits: [0, 2], accents: [], rolls: [], flams: [] },
-          { label: "H", hits: [4, 5, 6, 7], accents: [], rolls: [], flams: [] }
+        { label: "1 · база", bars: [{ label: "Стадия 1", steps: 8, rows: [
+          { label: "L", hits: [0, 2], muted: [], accents: [], rolls: [], flams: [] },
+          { label: "H", hits: [4, 5, 6, 7], muted: [], accents: [], rolls: [], flams: [] }
+        ]}]},
+        { label: "2 · плотнее", bars: [{ label: "Стадия 2", steps: 8, rows: [
+          { label: "L", hits: [0, 1, 4, 6], muted: [], accents: [], rolls: [], flams: [] },
+          { label: "H", hits: [2, 3, 5, 7], muted: [], accents: [], rolls: [], flams: [] }
+        ]}]},
+        { label: "3 · дробь + X", bars: [{ label: "Стадия 3 · R → fL → X", steps: 8, rows: [
+          { label: "L", hits: [0, 1, 2, 3, 4], muted: [], accents: [4], rolls: [0, 1, 2, 3], flams: [4] },
+          { label: "H", hits: [], muted: [], accents: [], rolls: [], flams: [] },
+          { label: "X", hits: [6], muted: [], accents: [6], rolls: [], flams: [] }
+        ]}]}
+      ]
+    },
+    {
+      letter: "S",
+      name: "Корона - фирменный брейк",
+      desc: "Твой главный шоу-момент на 18:47, 34:27 и 43:37: удар в грудь зала, палки над головой X, двойной бас и самба-регги ответ",
+      isTwoBar: true,
+      isShow: true,
+      bars: [
+        { label: "Такт 1 · зал + палки вверх", steps: 8, rows: [
+          { label: "L", hits: [0, 4, 5], muted: [], accents: [0, 4, 5], rolls: [], flams: [] },
+          { label: "H", hits: [], muted: [], accents: [], rolls: [], flams: [] },
+          { label: "X", hits: [2, 6], muted: [], accents: [], rolls: [], flams: [] }
         ]},
-        { label: "Стадия 2", steps: 8, rows: [
-          { label: "L", hits: [0, 1, 4, 6], accents: [], rolls: [], flams: [] },
-          { label: "H", hits: [2, 3, 5, 7], accents: [], rolls: [], flams: [] }
-        ]},
-        { label: "Стадия 3 · дробь R", steps: 8, rows: [
-          { label: "L", hits: [0, 1, 2, 3, 4, 5, 6, 7], accents: [7], rolls: [0, 1, 2, 3, 4, 5, 6, 7], flams: [] },
-          { label: "H", hits: [], accents: [], rolls: [], flams: [] }
+        { label: "Такт 2 · самба-регги ответ", steps: 8, rows: [
+          { label: "L", hits: [2, 5, 6], muted: [], accents: [2, 5, 6], rolls: [], flams: [6] },
+          { label: "H", hits: [0, 1, 4], muted: [], accents: [], rolls: [], flams: [] },
+          { label: "X", hits: [], muted: [], accents: [], rolls: [], flams: [] }
         ]}
       ]
     }
@@ -1486,105 +1598,92 @@
     L_ONE: {
       badge: "L",
       caption: "Одиночный L (начало фразы)",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [0], accents: [0], rolls: [], flams: [] },
-        { label: "H", hits: [], accents: [], rolls: [], flams: [] }
-      ]
+      bars: [{ steps: 8, rows: [
+        { label: "L", hits: [0], muted: [], accents: [0], rolls: [], flams: [] },
+        { label: "H", hits: [], muted: [], accents: [], rolls: [], flams: [] }
+      ]}]
     },
     L13: {
       badge: "L 1·3",
       caption: "Только L на 1 и 3",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [0, 4], accents: [], rolls: [], flams: [] },
-        { label: "H", hits: [], accents: [], rolls: [], flams: [] }
-      ]
+      bars: [{ steps: 8, rows: [
+        { label: "L", hits: [0, 4], muted: [], accents: [], rolls: [], flams: [] },
+        { label: "H", hits: [], muted: [], accents: [], rolls: [], flams: [] }
+      ]}]
     },
     L4: {
       badge: "L ♩",
       caption: "Тяжёлые четверти L - L - | L - L -",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [0, 2, 4, 6], accents: [0, 2, 4, 6], rolls: [], flams: [] },
-        { label: "H", hits: [], accents: [], rolls: [], flams: [] }
-      ]
+      bars: [{ steps: 8, rows: [
+        { label: "L", hits: [0, 2, 4, 6], muted: [], accents: [0, 2, 4, 6], rolls: [], flams: [] },
+        { label: "H", hits: [], muted: [], accents: [], rolls: [], flams: [] }
+      ]}]
     },
     H4: {
       badge: "H ♩",
       caption: "Тихий пульс H - H - | H - H -",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [], accents: [], rolls: [], flams: [] },
-        { label: "H", hits: [0, 2, 4, 6], accents: [], rolls: [], flams: [] }
-      ]
-    },
-    C_CUT: {
-      badge: "C−",
-      caption: "C без последнего удара (перекличка)",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [0, 2, 6], accents: [], rolls: [], flams: [] },
-        { label: "H", hits: [4, 5], accents: [], rolls: [], flams: [] }
-      ]
+      bars: [{ steps: 8, rows: [
+        { label: "L", hits: [], muted: [], accents: [], rolls: [], flams: [] },
+        { label: "H", hits: [0, 2, 4, 6], muted: [], accents: [], rolls: [], flams: [] }
+      ]}]
     },
     FL_STOP: {
-      badge: "fL",
-      caption: "Общий удар fL (двойной), затем стоп",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [0], accents: [0], rolls: [], flams: [0] },
-        { label: "H", hits: [], accents: [], rolls: [], flams: [] }
-      ]
+      badge: "fL+X",
+      caption: "Общий удар fL с палками вверх X, затем стоп",
+      bars: [{ steps: 8, rows: [
+        { label: "L", hits: [0], muted: [], accents: [0], rolls: [], flams: [0] },
+        { label: "H", hits: [], muted: [], accents: [], rolls: [], flams: [] },
+        { label: "X", hits: [2], muted: [], accents: [2], rolls: [], flams: [] }
+      ]}]
     },
     FINALE: {
-      badge: "fL",
-      caption: "Финал: L L - | H H - | fL и стоп",
-      steps: 8,
-      rows: [
-        { label: "L", hits: [0, 1, 6], accents: [6], rolls: [], flams: [6] },
-        { label: "H", hits: [3, 4], accents: [], rolls: [], flams: [] }
-      ]
+      badge: "fL+X",
+      caption: "Финал: >L >L - | H H - | >fL + палки вверх X",
+      bars: [{ steps: 8, rows: [
+        { label: "L", hits: [0, 1, 6], muted: [], accents: [0, 1, 6], rolls: [], flams: [6] },
+        { label: "H", hits: [3, 4], muted: [], accents: [], rolls: [], flams: [] },
+        { label: "X", hits: [7], muted: [], accents: [7], rolls: [], flams: [] }
+      ]}]
     }
   };
 
-  // ---------- 8 Acts (strictly from bass-toms-rehearsal-chart-v1.md) ----------
+  // ---------- 8 Acts with measured real tempo per act (120 -> 122 -> 125 -> 128 BPM) ----------
   var SECTIONS = [
-    { n: 1, start: 0, end: 330, title: "появление низкого голоса" },
-    { n: 2, start: 330, end: 707, title: "первый большой подъём" },
-    { n: 3, start: 707, end: 1127, title: "диалог и второй пик" },
-    { n: 4, start: 1127, end: 1520, title: "удержание без перегруза" },
-    { n: 5, start: 1520, end: 2041, title: "перезапуск энергии" },
-    { n: 6, start: 2041, end: 2559, title: "tribal-блок" },
-    { n: 7, start: 2559, end: 3046, title: "сценический вызов" },
-    { n: 8, start: 3046, end: 3478, title: "финальная дуга" }
+    { n: 1, start: 0, end: 330, bpm: 120, title: "появление низкого голоса" },
+    { n: 2, start: 330, end: 707, bpm: 122, title: "первый большой подъём" },
+    { n: 3, start: 707, end: 1127, bpm: 122, title: "диалог и второй пик" },
+    { n: 4, start: 1127, end: 1520, bpm: 125, title: "удержание и выход Короны" },
+    { n: 5, start: 1520, end: 2041, bpm: 125, title: "перезапуск энергии" },
+    { n: 6, start: 2041, end: 2559, bpm: 125, title: "tribal-блок · главный пик" },
+    { n: 7, start: 2559, end: 3046, bpm: 125, title: "сценический вызов" },
+    { n: 8, start: 3046, end: 3478, bpm: 128, title: "финальная дуга" }
   ];
 
-  // ---------- 77 Timeline cues (all 80 lines of bass-toms-rehearsal-chart-v1.md; 3 same-sec pairs merged) ----------
+  // ---------- 77 Timeline cues (all 80 lines of bass-toms-rehearsal-chart-v2.md; 3 same-sec pairs merged) ----------
   var TIMELINE = [
     { sec: 0, t: "00:00", role: "rest", primary: null, text: "не играть. Сценический вход, контакт глазами, подготовка первой команды" },
     { sec: 32, t: "00:32", role: "play", primary: "L_ONE", everyBars: 4, text: "один L на начало каждой 4-тактовой фразы" },
     { sec: 96, t: "01:36", role: "play", primary: "A", text: "A тихо, 8 тактов" },
     { sec: 128, t: "02:08", role: "play", primary: "B", seq: [{ p: "B", bars: 8 }, { p: "A", bars: 0 }], text: "B, 8 тактов, затем A" },
-    { sec: 176, t: "02:56", role: "play", primary: "D", seq: [{ p: "D", bars: 8 }, { p: "REST", bars: 0 }], text: "D, 8 тактов, после него оставить пространство мелкой перкуссии" },
+    { sec: 176, t: "02:56", role: "play", primary: "D", seq: [{ p: "D", bars: 4 }, { p: "REST", bars: 0 }], text: "D, 4 такта (береги масштаб для пиков), затем оставить пространство мелкой перкуссии" },
     { sec: 208, t: "03:28", role: "rest", primary: null, text: "полная пауза" },
     { sec: 262, t: "04:22", role: "lead", primary: "C", seq: [{ p: "C", bars: 1 }, { p: "D", bars: 0 }], text: "C → D, первый отчётливый лидерский вход" },
     { sec: 294, t: "04:54", role: "play", primary: "L13", text: "играть только L на 1 и 3" },
 
     { sec: 330, t: "05:30", role: "rest", primary: null, text: "стоп всей басовой партии → молчание и визуальная подготовка" },
     { sec: 348, t: "05:48", role: "lead", primary: "E", build: true, text: "E, короткий билд" },
-    { sec: 379, t: "06:19", role: "play", primary: "D", maxBars: 8, text: "D максимально собранно, 8 тактов" },
+    { sec: 379, t: "06:19", role: "play", primary: "D", maxBars: 4, text: "D максимально собранно, 4 такта" },
     { sec: 409, t: "06:49", role: "play", primary: "A", seq: [{ p: "A", bars: 8 }, { p: "REST", bars: 0 }], text: "A тихо, затем уйти" },
     { sec: 442, t: "07:22", role: "lead", primary: "C", text: "C как перекличка с девочками" },
-    { sec: 473, t: "07:53", role: "play", primary: "D", seq: [{ p: "D", bars: 8 }, { p: "B", bars: 0 }], text: "D, 8 тактов, затем B" },
+    { sec: 473, t: "07:53", role: "play", primary: "D", seq: [{ p: "D", bars: 4 }, { p: "B", bars: 0 }], text: "D, 4 такта, затем B" },
     { sec: 505, t: "08:25", role: "rest", primary: null, text: "пауза" },
     { sec: 525, t: "08:45", role: "play", primary: "A", seq: [{ p: "A", bars: 4 }, { p: "B", bars: 0 }], text: "A → B" },
     { sec: 549, t: "09:09", role: "play", primary: "L_ONE", everyBars: 2, text: "экономный L на начале 2-тактовой фразы, не заполнять всё" },
-    { sec: 616, t: "10:16", role: "play", primary: "D", maxBars: 8, text: "D, 8 тактов" },
+    { sec: 616, t: "10:16", role: "play", primary: "D", maxBars: 4, text: "D, 4 такта" },
     { sec: 659, t: "10:59", role: "rest", primary: null, text: "уйти в паузу" },
     { sec: 677, t: "11:17", role: "lead", primary: "E", build: true, text: "E" },
 
-    { sec: 707, t: "11:47", role: "play", primary: "D", maxBars: 16, text: "первый кульминационный D, 16 тактов" },
+    { sec: 707, t: "11:47", role: "play", primary: "D", maxBars: 16, text: "первый кульминационный D, 16 тактов (двухтактовая волна)" },
     { sec: 737, t: "12:17", role: "rest", primary: null, text: "снять бас полностью, отдать сцену дарбукам/джембе" },
     { sec: 801, t: "13:21", role: "lead", primary: "C", text: "C, но без последующего полного входа: ложное обещание" },
     { sec: 834, t: "13:54", role: "play", primary: "D", seq: [{ p: "D", bars: 8 }, { p: "A", bars: 0 }], text: "D, 8 тактов, затем A" },
@@ -1596,12 +1695,12 @@
     { sec: 1066, t: "17:46", role: "lead", primary: "E", build: true, text: "E" },
     { sec: 1084, t: "18:04", role: "play", primary: "D", maxBars: 8, text: "D, 8 тактов" },
 
-    { sec: 1127, t: "18:47", role: "play", primary: "L4", maxBars: 8, text: "низкий том на каждой четверти 8 тактов, самый тяжёлый момент блока" },
+    { sec: 1127, t: "18:47", role: "show", primary: "S", maxBars: 8, text: "S (Корона), 8 тактов (4 цикла по 2 такта) - первый фирменный брейк с палками вверх X" },
     { sec: 1159, t: "19:19", role: "play", primary: "A", text: "A тихо" },
     { sec: 1183, t: "19:43", role: "play", primary: "D", seq: [{ p: "D", bars: 4 }, { p: "REST", bars: 0 }], text: "D, только 4 такта, не растягивать" },
     { sec: 1212, t: "20:12", role: "rest", primary: null, text: "пауза" },
     { sec: 1238, t: "20:38", role: "play", primary: "B", maxBars: 8, text: "B, 8 тактов" },
-    { sec: 1330, t: "22:10", role: "play", primary: "D", maxBars: 8, text: "D, 8 тактов" },
+    { sec: 1330, t: "22:10", role: "play", primary: "D", maxBars: 4, text: "D, 4 такта" },
     { sec: 1360, t: "22:40", role: "rest", primary: null, text: "снять бас" },
     { sec: 1391, t: "23:11", role: "lead", primary: "C", seq: [{ p: "C", bars: 1 }, { p: "D", bars: 8 }, { p: "REST", bars: 0 }], text: "C → D, 8 тактов" },
     { sec: 1436, t: "23:56", role: "play", primary: "L_ONE", everyBars: 4, text: "минимум: одиночный L раз в 4 такта" },
@@ -1616,8 +1715,8 @@
     { sec: 1917, t: "31:57", role: "play", primary: "D", maxBars: 8, text: "D, 8 тактов" },
     { sec: 1977, t: "32:57", role: "rest", primary: null, text: "остановка" },
 
-    { sec: 2041, t: "34:01", role: "play", primary: "D", maxBars: 16, text: "D, 16 тактов, главный возврат второй половины" },
-    { sec: 2067, t: "34:27", role: "lead", primary: "C_CUT", altPair: ["C_CUT", "REST"], altBars: 2, text: "перекличка: 2 такта ты, 2 такта девочки. Ты играешь C без последнего удара, они отвечают" },
+    { sec: 2041, t: "34:01", role: "play", primary: "D", maxBars: 16, text: "D, 16 тактов - главный басовый пик всего часа" },
+    { sec: 2067, t: "34:27", role: "show", primary: "S", altPair: ["S", "REST"], altBars: 2, text: "перекличка с залом и девочками: 2 такта твой брейк S (Корона), 2 такта ответ девочек" },
     { sec: 2113, t: "35:13", role: "rest", primary: null, text: "стоп" },
     { sec: 2160, t: "36:00", role: "play", primary: "A", text: "A" },
     { sec: 2207, t: "36:47", role: "play", primary: "B", text: "B" },
@@ -1628,8 +1727,8 @@
     { sec: 2423, t: "40:23", role: "play", primary: "D", maxBars: 8, text: "D, 8 тактов" },
     { sec: 2450, t: "40:50", role: "play", primary: "A", altPair: ["A", "B"], altBars: 4, text: "A/B попеременно по 4 такта" },
 
-    { sec: 2559, t: "42:39", role: "rest", primary: "FL_STOP", seq: [{ p: "FL_STOP", bars: 1 }, { p: "REST", bars: 0 }], text: "общий удар fL, затем стоп → не играть, выйти вперёд/работать с публикой" },
-    { sec: 2617, t: "43:37", role: "play", primary: "L_ONE", everyBars: 2, text: "три одиночных вызова: L ---, публика/девочки отвечают" },
+    { sec: 2559, t: "42:39", role: "rest", primary: "FL_STOP", seq: [{ p: "FL_STOP", bars: 1 }, { p: "REST", bars: 0 }], text: "общий удар fL с палками вверх, затем стоп → выйти вперёд/работать с публикой" },
+    { sec: 2617, t: "43:37", role: "show", primary: "S", altPair: ["S", "REST"], altBars: 2, text: "сценический вызов: 2 такта твой брейк S (палки вверх X + бас), 2 такта зал хлопает и девочки отвечают" },
     { sec: 2679, t: "44:39", role: "play", primary: "A", text: "A" },
     { sec: 2703, t: "45:03", role: "play", primary: "B", text: "B" },
     { sec: 2742, t: "45:42", role: "lead", primary: "E", build: true, text: "E" },
@@ -1640,12 +1739,12 @@
     { sec: 2970, t: "49:30", role: "lead", primary: "C", seq: [{ p: "C", bars: 1 }, { p: "A", bars: 0 }], text: "C → A" },
 
     { sec: 3046, t: "50:46", role: "play", primary: "D", maxBars: 8, text: "D, 8 тактов" },
-    { sec: 3091, t: "51:31", role: "play", primary: "D", seq: [{ p: "D", bars: 8 }, { p: "L4", bars: 0 }], text: "D, затем переход на тяжёлые четверти L - L - | L - L -" },
+    { sec: 3091, t: "51:31", role: "play", primary: "D", seq: [{ p: "D", bars: 4 }, { p: "L4", bars: 0 }], text: "D, 4 такта, затем переход на тяжёлые четверти L - L - | L - L -" },
     { sec: 3151, t: "52:31", role: "play", primary: "H4", text: "снять бас, оставить только H как тихий пульс" },
     { sec: 3211, t: "53:31", role: "lead", primary: "C", seq: [{ p: "C", bars: 1 }, { p: "D", bars: 16 }, { p: "REST", bars: 0 }], text: "C → D, 16 тактов" },
     { sec: 3318, t: "55:18", role: "play", primary: "A", seq: [{ p: "A", bars: 8 }, { p: "B", bars: 8 }, { p: "D", bars: 8 }, { p: "D", bars: 0 }], text: "финальный марш: A → B → D, каждый рисунок по 8 тактов" },
-    { sec: 3395, t: "56:35", role: "lead", primary: "E", build: true, text: "E, самое длинное нарастание" },
-    { sec: 3458, t: "57:38", role: "play", primary: "FINALE", seq: [{ p: "FINALE", bars: 1 }, { p: "REST", bars: 0 }], text: "три финальных сигнала: L L - | H H - | fL и полная остановка" }
+    { sec: 3395, t: "56:35", role: "lead", primary: "E", build: true, text: "E, самое длинное нарастание (финал: R R R R | fL - X -)" },
+    { sec: 3458, t: "57:38", role: "play", primary: "FINALE", seq: [{ p: "FINALE", bars: 1 }, { p: "REST", bars: 0 }], text: "три финальных сигнала: >L >L - | H H - | >fL + палки скрестить вверх X и полная остановка" }
   ];
 
   var MINI_POINTS = [[0.0, 0.046], [24.0, 0.176], [48.0, 0.642], [72.0, 0.696], [96.0, 0.515], [120.0, 0.379], [144.0, 0.696], [168.0, 0.463], [192.0, 0.694], [216.0, 0.196], [240.0, 0.198], [264.0, 0.52], [288.0, 0.69], [312.0, 0.755], [336.0, 0.812], [360.0, 0.305], [384.0, 0.678], [408.0, 0.814], [432.0, 0.816], [456.0, 0.322], [480.0, 0.734], [504.0, 0.517], [528.0, 0.761], [552.0, 0.72], [576.0, 0.625], [600.0, 0.272], [624.0, 0.678], [648.0, 0.75], [672.0, 0.528], [696.0, 0.218], [720.0, 0.867], [744.0, 0.826], [768.0, 0.904], [792.0, 0.833], [816.0, 0.238], [840.0, 0.755], [864.0, 0.882], [888.0, 0.868], [912.0, 0.47], [936.0, 0.388], [960.0, 0.831], [984.0, 0.182], [1008.0, 0.633], [1032.0, 0.796], [1056.0, 0.8], [1080.0, 0.586], [1104.0, 0.885], [1128.0, 0.837], [1152.0, 0.728], [1176.0, 0.45], [1200.0, 0.856], [1224.0, 0.373], [1248.0, 0.82], [1272.0, 0.905], [1296.0, 0.585], [1320.0, 0.688], [1344.0, 0.986], [1368.0, 0.359], [1392.0, 0.609], [1416.0, 0.906], [1440.0, 0.365], [1464.0, 0.141], [1488.0, 0.171], [1512.0, 0.229], [1536.0, 0.729], [1560.0, 0.82], [1584.0, 0.687], [1608.0, 0.726], [1632.0, 0.73], [1656.0, 0.713], [1680.0, 0.655], [1704.0, 0.575], [1728.0, 0.32], [1752.0, 0.671], [1776.0, 0.678], [1800.0, 0.629], [1824.0, 0.725], [1848.0, 0.771], [1872.0, 0.749], [1896.0, 0.181], [1920.0, 0.621], [1944.0, 0.818], [1968.0, 0.772], [1992.0, 0.263], [2016.0, 0.267], [2040.0, 0.578], [2064.0, 0.914], [2088.0, 0.746], [2112.0, 0.829], [2136.0, 0.922], [2160.0, 0.897], [2184.0, 0.903], [2208.0, 0.904], [2232.0, 0.677], [2256.0, 0.223], [2280.0, 0.426], [2304.0, 0.925], [2328.0, 0.921], [2352.0, 0.911], [2376.0, 0.841], [2400.0, 0.401], [2424.0, 0.767], [2448.0, 0.939], [2472.0, 0.899], [2496.0, 0.309], [2520.0, 0.388], [2544.0, 0.434], [2568.0, 0.863], [2592.0, 0.913], [2616.0, 0.916], [2640.0, 0.865], [2664.0, 0.931], [2688.0, 0.898], [2712.0, 0.799], [2736.0, 0.777], [2760.0, 0.339], [2784.0, 0.725], [2808.0, 0.902], [2832.0, 0.574], [2856.0, 0.239], [2880.0, 0.572], [2904.0, 0.63], [2928.0, 0.326], [2952.0, 0.144], [2976.0, 0.596], [3000.0, 0.695], [3024.0, 0.615], [3048.0, 0.545], [3072.0, 0.59], [3096.0, 0.625], [3120.0, 0.792], [3144.0, 0.68], [3168.0, 0.211], [3192.0, 0.227], [3216.0, 0.651], [3240.0, 0.77], [3264.0, 0.767], [3288.0, 0.768], [3312.0, 0.742], [3336.0, 0.897], [3360.0, 0.765], [3384.0, 0.337], [3408.0, 0.84], [3432.0, 0.839], [3456.0, 0.35], [3474.0, 0.012]];
@@ -1674,28 +1773,31 @@
     }
     return idx;
   }
+  function getEffectiveLiveBpm(t) {
+    return autoActBpm ? sectionAt(t).bpm : manualLiveBpm;
+  }
   function isLeadOrDropCue(cue) {
     if (!cue) return false;
-    return cue.role === "lead" || cue.primary === "D" || cue.primary === "FINALE" || cue.primary === "FL_STOP" ||
-      (cue.seq && cue.seq.some(function(item) { return item.p === "C" || item.p === "D" || item.p === "E"; }));
+    return cue.role === "lead" || cue.role === "show" || cue.primary === "D" || cue.primary === "S" ||
+      cue.primary === "FINALE" || cue.primary === "FL_STOP" ||
+      (cue.seq && cue.seq.some(function(item) { return item.p === "C" || item.p === "D" || item.p === "E" || item.p === "S"; }));
   }
 
-  // Resolve exact active pattern/stage/bar info at media time t
+  // Resolve exact active pattern/stage/bar info at media time t (supports 2-bar D and S + act BPM)
   function resolveLiveState(t) {
     var idx = cueIndexAt(t);
     var cue = TIMELINE[idx];
     var cueStart = cue.sec;
     var cueEnd = getCueEnd(idx);
-    var barDur = (60.0 / liveBpm) * 4;
+    var bpmNow = getEffectiveLiveBpm(t);
+    var barDur = (60.0 / bpmNow) * 4;
     var relSec = Math.max(0, t - cueStart);
     var barInCue = Math.floor(relSec / barDur);
-    var totalBarsInCue = Math.max(1, Math.round((cueEnd - cueStart) / barDur));
 
     var activeCode = cue.primary;
     var stageIdx = 0;
     var barLabel = "";
-    var isSilentBar = false;
-    var isActiveSound = false;
+    var barInSeg = barInCue;
 
     if (cue.seq && cue.seq.length) {
       var cursor = 0;
@@ -1704,7 +1806,8 @@
         var seg = cue.seq[i];
         if (seg.bars === 0 || barInCue < cursor + seg.bars) {
           activeCode = seg.p;
-          var segBar = barInCue - cursor + 1;
+          barInSeg = barInCue - cursor;
+          var segBar = barInSeg + 1;
           barLabel = seg.bars > 0 ? (activeCode === "REST" ? "пауза" : ("такт " + segBar + "/" + seg.bars)) : ("такт " + segBar);
           break;
         }
@@ -1712,23 +1815,25 @@
       }
     } else if (cue.altPair && cue.altBars) {
       var slot = Math.floor(barInCue / cue.altBars) % cue.altPair.length;
-      var slotBar = (barInCue % cue.altBars) + 1;
+      barInSeg = barInCue % cue.altBars;
+      var slotBar = barInSeg + 1;
       activeCode = cue.altPair[slot];
       barLabel = activeCode === "REST" ? ("ответ девочек · " + slotBar + "/" + cue.altBars) : ("ты · такт " + slotBar + "/" + cue.altBars);
     } else if (cue.everyBars) {
       var cyclePos = (barInCue % cue.everyBars) + 1;
+      barInSeg = 0;
       if (cyclePos === 1) {
         activeCode = cue.primary;
         barLabel = "удар · такт 1/" + cue.everyBars;
       } else {
         activeCode = "REST";
-        isSilentBar = true;
         barLabel = "пауза · такт " + cyclePos + "/" + cue.everyBars;
       }
     } else if (cue.build) {
       var frac = relSec / Math.max(barDur, (cueEnd - cueStart));
       stageIdx = frac < 0.34 ? 0 : (frac < 0.67 ? 1 : 2);
       activeCode = "E";
+      barInSeg = 0;
       barLabel = "стадия " + (stageIdx + 1) + "/3 · такт " + (barInCue + 1);
     } else if (cue.primary) {
       barLabel = cue.maxBars ? ("такт " + Math.min(barInCue + 1, cue.maxBars) + "/" + cue.maxBars + (barInCue >= cue.maxBars ? "+" : "")) : ("такт " + (barInCue + 1));
@@ -1738,12 +1843,11 @@
     }
 
     if (activeCode === "REST" || !activeCode) {
-      isSilentBar = true;
       return {
-        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd,
-        code: "REST", badgeText: "-", stage: null, stageIdx: 0,
+        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd, bpm: bpmNow,
+        code: "REST", badgeText: "-", bars: null, activeBarIdx: 0, stageIdx: 0,
         caption: "Пауза / слушаешь перкуссию", barLabel: barLabel || "пауза",
-        isRest: true, isBuild: false, isCommand: false, isPlayingPattern: false
+        isRest: true, isBuild: false, isCommand: false, isShow: false, isPlayingPattern: false
       };
     }
 
@@ -1751,47 +1855,47 @@
       var patE = patternByLetter("E");
       var stE = patE.stages[stageIdx] || patE.stages[0];
       return {
-        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd,
-        code: "E", badgeText: "E" + (stageIdx + 1), stage: stE, stageIdx: stageIdx,
+        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd, bpm: bpmNow,
+        code: "E", badgeText: "E" + (stageIdx + 1), bars: stE.bars, activeBarIdx: 0, stageIdx: stageIdx,
         caption: "E · Roll up (" + stE.label + ")", barLabel: barLabel,
-        isRest: false, isBuild: true, isCommand: false, isPlayingPattern: true
+        isRest: false, isBuild: true, isCommand: false, isShow: false, isPlayingPattern: true
       };
     }
 
     var pat = patternByLetter(activeCode);
     if (pat) {
+      var barIdx = pat.bars.length > 1 ? (barInSeg % pat.bars.length) : 0;
       return {
-        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd,
-        code: activeCode, badgeText: activeCode, stage: pat.stages[0], stageIdx: 0,
+        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd, bpm: bpmNow,
+        code: activeCode, badgeText: activeCode, bars: pat.bars, activeBarIdx: barIdx, stageIdx: 0,
         caption: pat.letter + " · " + pat.name, barLabel: barLabel,
-        isRest: false, isBuild: false, isCommand: activeCode === "C", isPlayingPattern: true
+        isRest: false, isBuild: false, isCommand: activeCode === "C", isShow: !!pat.isShow, isPlayingPattern: true
       };
     }
 
     var sp = SPECIAL_STAGES[activeCode];
     if (sp) {
-      isActiveSound = true;
       return {
-        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd,
-        code: activeCode, badgeText: sp.badge, stage: sp, stageIdx: 0,
+        idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd, bpm: bpmNow,
+        code: activeCode, badgeText: sp.badge, bars: sp.bars, activeBarIdx: 0, stageIdx: 0,
         caption: sp.caption, barLabel: barLabel,
-        isRest: false, isBuild: false, isCommand: activeCode === "C_CUT" || activeCode === "FINALE" || activeCode === "FL_STOP",
-        isPlayingPattern: isActiveSound
+        isRest: false, isBuild: false, isCommand: activeCode === "FINALE" || activeCode === "FL_STOP",
+        isShow: false, isPlayingPattern: true
       };
     }
 
     return {
-      idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd,
-      code: "REST", badgeText: "-", stage: null, stageIdx: 0,
+      idx: idx, cue: cue, cueStart: cueStart, cueEnd: cueEnd, bpm: bpmNow,
+      code: "REST", badgeText: "-", bars: null, activeBarIdx: 0, stageIdx: 0,
       caption: "Пауза", barLabel: "пауза",
-      isRest: true, isBuild: false, isCommand: false, isPlayingPattern: false
+      isRest: true, isBuild: false, isCommand: false, isShow: false, isPlayingPattern: false
     };
   }
 
-  // ---------- Responsive Note Grid Renderer (fits 375px phone with ZERO overflow) ----------
-  function renderPatternGrid(container, stage, prefix) {
+  // ---------- Responsive Note Grid Renderer (1 or 2 stacked 8-step bars, fits 375px & 320px) ----------
+  function renderPatternGrid(container, bars, prefix) {
     container.innerHTML = "";
-    if (!stage) {
+    if (!bars || !bars.length) {
       var rest = document.createElement("div");
       rest.className = "grid-rest-note";
       rest.textContent = "Пауза - дай место перкуссии и следи за отсчётом до входа";
@@ -1799,189 +1903,245 @@
       return null;
     }
 
-    var steps = stage.steps;
-    var rows = stage.rows;
+    var steps = 8;
     var labelW = 28;
     var cellW = 54;
     var padRight = 8;
-    var padTop = 30;
-    var rowH = 52;
+    var rowH = 48;
+    var barGap = 14;
+    var showBarCaptions = bars.length > 1;
+    var headerH = showBarCaptions ? 46 : 30;
     var padBottom = 10;
     var width = labelW + steps * cellW + padRight;
-    var height = padTop + rows.length * rowH + padBottom;
+
+    var totalH = 0;
+    var barOffsets = [];
+    bars.forEach(function(bar, bi) {
+      barOffsets.push({ top: totalH, rowsTop: totalH + headerH, rowsCount: bar.rows.length });
+      totalH += headerH + bar.rows.length * rowH + (bi < bars.length - 1 ? barGap : padBottom);
+    });
 
     var svgEl = document.createElementNS(svgNS, "svg");
-    svgEl.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svgEl.setAttribute("viewBox", "0 0 " + width + " " + totalH);
     svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
     svgEl.setAttribute("role", "img");
-    svgEl.setAttribute("aria-label", "Нотная сетка на 8 восьмых долей");
+    svgEl.setAttribute("aria-label", bars.length > 1 ? "Двухтактовая нотная сетка" : "Нотная сетка на 8 восьмых долей");
 
-    // Step highlight column (behind notes)
-    var hl = document.createElementNS(svgNS, "rect");
-    hl.setAttribute("id", prefix + "Col");
-    hl.setAttribute("x", labelW);
-    hl.setAttribute("y", padTop - 22);
-    hl.setAttribute("width", cellW);
-    hl.setAttribute("height", rows.length * rowH + 24);
-    hl.setAttribute("rx", 8);
-    hl.setAttribute("class", "svg-step-hl");
-    hl.style.visibility = "hidden";
-    svgEl.appendChild(hl);
+    var beatLabels = ["1", "&", "2", "&", "3", "&", "4", "&"];
 
-    // Vertical guide line behind notes
-    var line = document.createElementNS(svgNS, "line");
-    line.setAttribute("id", prefix + "Line");
-    line.setAttribute("x1", labelW);
-    line.setAttribute("x2", labelW);
-    line.setAttribute("y1", padTop - 2);
-    line.setAttribute("y2", padTop + rows.length * rowH + 2);
-    line.setAttribute("class", "svg-step-line");
-    line.style.visibility = "hidden";
-    svgEl.appendChild(line);
+    bars.forEach(function(bar, bi) {
+      var off = barOffsets[bi];
+      var rows = bar.rows;
+      var padTop = off.rowsTop;
 
-    // Sub-beats headers: 1 & 2 & 3 & 4 &
-    var labels = ["1", "&", "2", "&", "3", "&", "4", "&"];
-    for (var s = 0; s < steps; s++) {
-      var cx = labelW + s * cellW + cellW / 2;
-      var txt = document.createElementNS(svgNS, "text");
-      txt.setAttribute("x", cx);
-      txt.setAttribute("y", 19);
-      txt.setAttribute("text-anchor", "middle");
-      txt.setAttribute("class", (s % 2 === 0) ? "svg-beat-num" : "svg-and-num");
-      txt.textContent = labels[s] || String(s + 1);
-      svgEl.appendChild(txt);
-    }
-
-    // Vertical grid lines (beats + half-bar divider)
-    for (var g = 0; g <= steps / 2; g++) {
-      var gx = labelW + g * 2 * cellW;
-      var vline = document.createElementNS(svgNS, "line");
-      vline.setAttribute("x1", gx);
-      vline.setAttribute("x2", gx);
-      vline.setAttribute("y1", padTop - 2);
-      vline.setAttribute("y2", padTop + rows.length * rowH);
-      var isMidOrEdge = (g === 0 || g === 2 || g === 4);
-      vline.setAttribute("class", isMidOrEdge ? "svg-bar-line" : "svg-grid-line");
-      vline.setAttribute("stroke-width", g === 2 ? 2.4 : (isMidOrEdge ? 1.8 : 1.2));
-      svgEl.appendChild(vline);
-    }
-
-    // Rows (L, H)
-    rows.forEach(function(row, ri) {
-      var y = padTop + ri * rowH + rowH / 2;
-
-      var lbl = document.createElementNS(svgNS, "text");
-      lbl.setAttribute("x", 10);
-      lbl.setAttribute("y", y + 5);
-      lbl.setAttribute("text-anchor", "middle");
-      lbl.setAttribute("class", "svg-row-label " + (row.label === "L" ? "svg-row-L" : "svg-row-H"));
-      lbl.textContent = row.label;
-      svgEl.appendChild(lbl);
-
-      var baseline = document.createElementNS(svgNS, "line");
-      baseline.setAttribute("x1", labelW);
-      baseline.setAttribute("x2", labelW + steps * cellW);
-      baseline.setAttribute("y1", y);
-      baseline.setAttribute("y2", y);
-      baseline.setAttribute("class", "svg-grid-line");
-      baseline.setAttribute("stroke-width", 1.2);
-      svgEl.appendChild(baseline);
-
-      for (var step = 0; step < steps; step++) {
-        var cxCell = labelW + step * cellW + cellW / 2;
-        var isHit = row.hits.indexOf(step) !== -1;
-        var isAccent = row.accents && row.accents.indexOf(step) !== -1;
-        var isRoll = row.rolls && row.rolls.indexOf(step) !== -1;
-        var isFlam = row.flams && row.flams.indexOf(step) !== -1;
-
-        if (isRoll) {
-          var box = document.createElementNS(svgNS, "rect");
-          box.setAttribute("x", cxCell - 17);
-          box.setAttribute("y", y - 15);
-          box.setAttribute("width", 34);
-          box.setAttribute("height", 30);
-          box.setAttribute("rx", 8);
-          box.setAttribute("class", "svg-roll-box");
-          svgEl.appendChild(box);
-          var rtxt = document.createElementNS(svgNS, "text");
-          rtxt.setAttribute("x", cxCell);
-          rtxt.setAttribute("y", y + 5);
-          rtxt.setAttribute("text-anchor", "middle");
-          rtxt.setAttribute("class", "svg-roll-text");
-          rtxt.textContent = "R";
-          svgEl.appendChild(rtxt);
-        } else if (isHit) {
-          if (isFlam) {
-            var grace = document.createElementNS(svgNS, "circle");
-            grace.setAttribute("cx", cxCell - 18);
-            grace.setAttribute("cy", y + 4);
-            grace.setAttribute("r", 5.5);
-            grace.setAttribute("class", row.label === "L" ? "svg-hit-L" : "svg-hit-H");
-            grace.setAttribute("opacity", "0.75");
-            svgEl.appendChild(grace);
-            var ft = document.createElementNS(svgNS, "text");
-            ft.setAttribute("x", cxCell - 18);
-            ft.setAttribute("y", y - 8);
-            ft.setAttribute("text-anchor", "middle");
-            ft.setAttribute("class", "svg-axis-tick");
-            ft.textContent = "f";
-            svgEl.appendChild(ft);
-          }
-          var circle = document.createElementNS(svgNS, "circle");
-          circle.setAttribute("cx", cxCell);
-          circle.setAttribute("cy", y);
-          circle.setAttribute("r", isAccent ? 14 : 11);
-          circle.setAttribute("class", row.label === "L" ? "svg-hit-L" : "svg-hit-H");
-          svgEl.appendChild(circle);
-
-          var inside = document.createElementNS(svgNS, "text");
-          inside.setAttribute("x", cxCell);
-          inside.setAttribute("y", y + 4);
-          inside.setAttribute("text-anchor", "middle");
-          inside.setAttribute("class", row.label === "L" ? "svg-hit-text-L" : "svg-hit-text-H");
-          inside.textContent = row.label;
-          svgEl.appendChild(inside);
-
-          if (isAccent) {
-            var acc = document.createElementNS(svgNS, "text");
-            acc.setAttribute("x", cxCell);
-            acc.setAttribute("y", y - 16);
-            acc.setAttribute("text-anchor", "middle");
-            acc.setAttribute("class", "svg-accent-mark");
-            acc.textContent = ">";
-            svgEl.appendChild(acc);
-          }
-        } else {
-          var restDot = document.createElementNS(svgNS, "circle");
-          restDot.setAttribute("cx", cxCell);
-          restDot.setAttribute("cy", y);
-          restDot.setAttribute("r", 3);
-          restDot.setAttribute("class", "svg-rest-dot");
-          svgEl.appendChild(restDot);
-        }
+      if (showBarCaptions && bar.label) {
+        var cap = document.createElementNS(svgNS, "text");
+        cap.setAttribute("x", labelW);
+        cap.setAttribute("y", off.top + 14);
+        cap.setAttribute("class", "svg-bar-caption");
+        cap.textContent = bar.label;
+        svgEl.appendChild(cap);
       }
+
+      // Highlight column behind notes
+      var hl = document.createElementNS(svgNS, "rect");
+      hl.setAttribute("id", prefix + "Col" + bi);
+      hl.setAttribute("x", labelW);
+      hl.setAttribute("y", padTop - 22);
+      hl.setAttribute("width", cellW);
+      hl.setAttribute("height", rows.length * rowH + 24);
+      hl.setAttribute("rx", 8);
+      hl.setAttribute("class", "svg-step-hl");
+      hl.style.visibility = "hidden";
+      svgEl.appendChild(hl);
+
+      // Vertical guide line strictly BELOW beat digits
+      var line = document.createElementNS(svgNS, "line");
+      line.setAttribute("id", prefix + "Line" + bi);
+      line.setAttribute("x1", labelW);
+      line.setAttribute("x2", labelW);
+      line.setAttribute("y1", padTop - 2);
+      line.setAttribute("y2", padTop + rows.length * rowH + 2);
+      line.setAttribute("class", "svg-step-line");
+      line.style.visibility = "hidden";
+      svgEl.appendChild(line);
+
+      for (var s = 0; s < steps; s++) {
+        var cx = labelW + s * cellW + cellW / 2;
+        var txt = document.createElementNS(svgNS, "text");
+        txt.setAttribute("x", cx);
+        txt.setAttribute("y", padTop - 10);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("class", (s % 2 === 0) ? "svg-beat-num" : "svg-and-num");
+        txt.textContent = beatLabels[s];
+        svgEl.appendChild(txt);
+      }
+
+      for (var g = 0; g <= steps / 2; g++) {
+        var gx = labelW + g * 2 * cellW;
+        var vline = document.createElementNS(svgNS, "line");
+        vline.setAttribute("x1", gx);
+        vline.setAttribute("x2", gx);
+        vline.setAttribute("y1", padTop - 2);
+        vline.setAttribute("y2", padTop + rows.length * rowH);
+        var isMidOrEdge = (g === 0 || g === 2 || g === 4);
+        vline.setAttribute("class", isMidOrEdge ? "svg-bar-line" : "svg-grid-line");
+        vline.setAttribute("stroke-width", g === 2 ? 2.4 : (isMidOrEdge ? 1.8 : 1.2));
+        svgEl.appendChild(vline);
+      }
+
+      rows.forEach(function(row, ri) {
+        var y = padTop + ri * rowH + rowH / 2;
+        var rowCls = row.label === "L" ? "svg-row-L" : (row.label === "X" ? "svg-row-X" : "svg-row-H");
+
+        var lbl = document.createElementNS(svgNS, "text");
+        lbl.setAttribute("x", 11);
+        lbl.setAttribute("y", y + 5);
+        lbl.setAttribute("text-anchor", "middle");
+        lbl.setAttribute("class", "svg-row-label " + rowCls);
+        lbl.textContent = row.label;
+        svgEl.appendChild(lbl);
+
+        var baseline = document.createElementNS(svgNS, "line");
+        baseline.setAttribute("x1", labelW);
+        baseline.setAttribute("x2", labelW + steps * cellW);
+        baseline.setAttribute("y1", y);
+        baseline.setAttribute("y2", y);
+        baseline.setAttribute("class", "svg-grid-line");
+        baseline.setAttribute("stroke-width", 1.2);
+        svgEl.appendChild(baseline);
+
+        for (var step = 0; step < steps; step++) {
+          var cxCell = labelW + step * cellW + cellW / 2;
+          var isHit = row.hits && row.hits.indexOf(step) !== -1;
+          var isMuted = row.muted && row.muted.indexOf(step) !== -1;
+          var isAccent = row.accents && row.accents.indexOf(step) !== -1;
+          var isRoll = row.rolls && row.rolls.indexOf(step) !== -1;
+          var isFlam = row.flams && row.flams.indexOf(step) !== -1;
+
+          if (isRoll) {
+            var box = document.createElementNS(svgNS, "rect");
+            box.setAttribute("x", cxCell - 17);
+            box.setAttribute("y", y - 14);
+            box.setAttribute("width", 34);
+            box.setAttribute("height", 28);
+            box.setAttribute("rx", 8);
+            box.setAttribute("class", "svg-roll-box");
+            svgEl.appendChild(box);
+            var rtxt = document.createElementNS(svgNS, "text");
+            rtxt.setAttribute("x", cxCell);
+            rtxt.setAttribute("y", y + 5);
+            rtxt.setAttribute("text-anchor", "middle");
+            rtxt.setAttribute("class", "svg-roll-text");
+            rtxt.textContent = "R";
+            svgEl.appendChild(rtxt);
+          } else if (isMuted) {
+            var mCircle = document.createElementNS(svgNS, "circle");
+            mCircle.setAttribute("cx", cxCell);
+            mCircle.setAttribute("cy", y);
+            mCircle.setAttribute("r", 11);
+            mCircle.setAttribute("class", "svg-muted-L");
+            svgEl.appendChild(mCircle);
+            var mTxt = document.createElementNS(svgNS, "text");
+            mTxt.setAttribute("x", cxCell);
+            mTxt.setAttribute("y", y + 4);
+            mTxt.setAttribute("text-anchor", "middle");
+            mTxt.setAttribute("class", "svg-muted-text-L");
+            mTxt.textContent = "x";
+            svgEl.appendChild(mTxt);
+          } else if (isHit) {
+            if (isFlam) {
+              var grace = document.createElementNS(svgNS, "circle");
+              grace.setAttribute("cx", cxCell - 18);
+              grace.setAttribute("cy", y + 4);
+              grace.setAttribute("r", 5.5);
+              grace.setAttribute("class", row.label === "L" ? "svg-hit-L" : "svg-hit-H");
+              grace.setAttribute("opacity", "0.75");
+              svgEl.appendChild(grace);
+              var ft = document.createElementNS(svgNS, "text");
+              ft.setAttribute("x", cxCell - 18);
+              ft.setAttribute("y", y - 8);
+              ft.setAttribute("text-anchor", "middle");
+              ft.setAttribute("class", "svg-axis-tick");
+              ft.textContent = "f";
+              svgEl.appendChild(ft);
+            }
+            if (row.label === "X") {
+              var sBox = document.createElementNS(svgNS, "rect");
+              sBox.setAttribute("x", cxCell - 13);
+              sBox.setAttribute("y", y - 13);
+              sBox.setAttribute("width", 26);
+              sBox.setAttribute("height", 26);
+              sBox.setAttribute("rx", 7);
+              sBox.setAttribute("class", "svg-hit-X");
+              svgEl.appendChild(sBox);
+              var xTxt = document.createElementNS(svgNS, "text");
+              xTxt.setAttribute("x", cxCell);
+              xTxt.setAttribute("y", y + 4.5);
+              xTxt.setAttribute("text-anchor", "middle");
+              xTxt.setAttribute("class", "svg-hit-text-X");
+              xTxt.textContent = "X";
+              svgEl.appendChild(xTxt);
+            } else {
+              var circle = document.createElementNS(svgNS, "circle");
+              circle.setAttribute("cx", cxCell);
+              circle.setAttribute("cy", y);
+              circle.setAttribute("r", isAccent ? 14 : 11);
+              circle.setAttribute("class", row.label === "L" ? "svg-hit-L" : "svg-hit-H");
+              svgEl.appendChild(circle);
+              var inside = document.createElementNS(svgNS, "text");
+              inside.setAttribute("x", cxCell);
+              inside.setAttribute("y", y + 4);
+              inside.setAttribute("text-anchor", "middle");
+              inside.setAttribute("class", row.label === "L" ? "svg-hit-text-L" : "svg-hit-text-H");
+              inside.textContent = row.label;
+              svgEl.appendChild(inside);
+            }
+            if (isAccent) {
+              var acc = document.createElementNS(svgNS, "text");
+              acc.setAttribute("x", cxCell);
+              acc.setAttribute("y", y - 15);
+              acc.setAttribute("text-anchor", "middle");
+              acc.setAttribute("class", "svg-accent-mark");
+              acc.textContent = ">";
+              svgEl.appendChild(acc);
+            }
+          } else {
+            var restDot = document.createElementNS(svgNS, "circle");
+            restDot.setAttribute("cx", cxCell);
+            restDot.setAttribute("cy", y);
+            restDot.setAttribute("r", 3);
+            restDot.setAttribute("class", "svg-rest-dot");
+            svgEl.appendChild(restDot);
+          }
+        }
+      });
     });
 
     container.appendChild(svgEl);
-    return { labelW: labelW, cellW: cellW, steps: steps, prefix: prefix };
+    return { labelW: labelW, cellW: cellW, steps: steps, barCount: bars.length, prefix: prefix };
   }
 
   function moveGridPlayhead(geom, stepIndex, visible) {
     if (!geom) return;
-    var hl = document.getElementById(geom.prefix + "Col");
-    var ln = document.getElementById(geom.prefix + "Line");
-    if (!hl || !ln) return;
-    if (!visible) {
-      hl.style.visibility = "hidden";
-      ln.style.visibility = "hidden";
-      return;
+    var activeBar = geom.barCount > 1 ? Math.floor((stepIndex % (geom.barCount * 8)) / 8) : 0;
+    var localStep = stepIndex % 8;
+    for (var bi = 0; bi < geom.barCount; bi++) {
+      var hl = document.getElementById(geom.prefix + "Col" + bi);
+      var ln = document.getElementById(geom.prefix + "Line" + bi);
+      if (!hl || !ln) continue;
+      if (!visible || bi !== activeBar) {
+        hl.style.visibility = "hidden";
+        ln.style.visibility = "hidden";
+      } else {
+        var x = geom.labelW + localStep * geom.cellW;
+        hl.setAttribute("x", x);
+        hl.style.visibility = "visible";
+        ln.setAttribute("x1", x + geom.cellW / 2);
+        ln.setAttribute("x2", x + geom.cellW / 2);
+        ln.style.visibility = "visible";
+      }
     }
-    var x = geom.labelW + stepIndex * geom.cellW;
-    hl.setAttribute("x", x);
-    hl.style.visibility = "visible";
-    ln.setAttribute("x1", x + geom.cellW / 2);
-    ln.setAttribute("x2", x + geom.cellW / 2);
-    ln.style.visibility = "visible";
   }
 
   // ---------- Web Audio Engine (shared volume, iOS mute-switch safe) ----------
@@ -2087,6 +2247,26 @@
 
   function scheduleTone(time, kind, targetBus, peakScale) {
     if (!audioCtx || !targetBus) return;
+    if (kind === "stick") {
+      // Crisp overhead stick-click (two high wood-like partials)
+      [2150, 1420].forEach(function(freq, i) {
+        var so = audioCtx.createOscillator();
+        var sg = audioCtx.createGain();
+        so.connect(sg);
+        sg.connect(targetBus);
+        so.type = "triangle";
+        so.frequency.setValueAtTime(freq, time);
+        so.frequency.exponentialRampToValueAtTime(freq * 0.65, time + 0.032);
+        var pk = (i === 0 ? 0.55 : 0.35) * (peakScale || 1);
+        sg.gain.setValueAtTime(0.0001, time);
+        sg.gain.exponentialRampToValueAtTime(Math.max(0.0002, Math.min(1, pk)), time + 0.002);
+        sg.gain.exponentialRampToValueAtTime(0.0001, time + 0.035);
+        so.start(time);
+        so.stop(time + 0.05);
+      });
+      return;
+    }
+
     var osc = audioCtx.createOscillator();
     var gain = audioCtx.createGain();
     osc.connect(gain);
@@ -2094,6 +2274,7 @@
 
     var freq = 92, dur = 0.16, peak = 0.9, type = "sine";
     if (kind === "low") { freq = 92; dur = 0.17; peak = 0.95; type = "sine"; }
+    else if (kind === "muted") { freq = 145; dur = 0.055; peak = 0.55; type = "triangle"; }
     else if (kind === "high") { freq = 540; dur = 0.065; peak = 0.52; type = "triangle"; }
     else if (kind === "accent") { freq = 135; dur = 0.18; peak = 1.0; type = "triangle"; }
     else if (kind === "grace") { freq = 110; dur = 0.06; peak = 0.38; type = "sine"; }
@@ -2105,6 +2286,8 @@
     osc.frequency.setValueAtTime(freq, time);
     if (kind === "low" || kind === "accent" || kind === "roll") {
       osc.frequency.exponentialRampToValueAtTime(48, time + dur);
+    } else if (kind === "muted") {
+      osc.frequency.exponentialRampToValueAtTime(90, time + dur);
     }
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), time + 0.004);
@@ -2120,7 +2303,15 @@
       scheduleTone(time + stepDurSec * 0.5, "roll", targetBus, cresc);
       return;
     }
-    if (row.hits.indexOf(stepIndex) === -1) return;
+    if (row.muted && row.muted.indexOf(stepIndex) !== -1) {
+      scheduleTone(time, "muted", targetBus, 1);
+      return;
+    }
+    if (!row.hits || row.hits.indexOf(stepIndex) === -1) return;
+    if (row.label === "X") {
+      scheduleTone(time, "stick", targetBus, 1);
+      return;
+    }
     if (row.flams && row.flams.indexOf(stepIndex) !== -1) {
       scheduleTone(Math.max(audioCtx.currentTime, time - 0.026), "grace", targetBus, 1);
     }
@@ -2149,37 +2340,65 @@
   tabBtnLive.addEventListener("click", function() { switchTab("live"); });
   tabBtnPractice.addEventListener("click", function() { switchTab("practice"); });
 
-  // ---------- Practice Mode ----------
-  var currentPatternIdx = 3; // start on D
-  var currentStageIdx = 0;
+  // ---------- Practice Mode (A-S, 1 or 2 bars, presets 80/120/128 BPM) ----------
+  var currentPatternIdx = 5; // start highlighting S or D; let's open on D (index 3)
+  currentPatternIdx = 3;
+  var currentSubIdx = 0;
   var practiceGeom = null;
   var practicePlaying = false;
   var practiceTimer = null;
   var practiceUiTimers = [];
   var practiceNext8thTime = 0;
-  var practiceCurrent8th = 0;
-  var practiceBpm = 70;
+  var practiceCurrentStep = 0;
+  var practiceBpm = 80;
   var practiceBeatBadge = document.getElementById("practiceBeatBadge");
 
   var picker = document.getElementById("patternPicker");
   PATTERNS.forEach(function(p, idx) {
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "pat-btn" + (idx === currentPatternIdx ? " active" : "");
+    b.className = "pat-btn" + (p.isShow ? " is-show" : "") + (idx === currentPatternIdx ? " active" : "");
     b.textContent = p.letter;
     b.addEventListener("click", function() { selectPattern(idx); });
     picker.appendChild(b);
   });
 
   var stagePicker = document.getElementById("stagePicker");
-  ["1 · база", "2 · плотнее", "3 · дробь R"].forEach(function(txt, idx) {
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "stage-btn" + (idx === 0 ? " active" : "");
-    b.textContent = txt;
-    b.addEventListener("click", function() { selectStage(idx); });
-    stagePicker.appendChild(b);
-  });
+  function rebuildSubPicker(p) {
+    stagePicker.innerHTML = "";
+    var labels = null;
+    if (p.stages && p.stages.length > 1) {
+      labels = p.stages.map(function(s) { return s.label; });
+    } else if (p.isTwoBar) {
+      labels = ["Оба такта", "Такт 1", "Такт 2"];
+    }
+    if (!labels) {
+      stagePicker.classList.remove("show");
+      return;
+    }
+    stagePicker.classList.add("show");
+    labels.forEach(function(txt, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "stage-btn" + (idx === currentSubIdx ? " active" : "");
+      b.textContent = txt;
+      b.addEventListener("click", function() { selectStage(idx); });
+      stagePicker.appendChild(b);
+    });
+  }
+
+  function getActivePracticeBars() {
+    var p = PATTERNS[currentPatternIdx];
+    if (p.stages && p.stages.length) {
+      return (p.stages[currentSubIdx] || p.stages[0]).bars;
+    }
+    if (p.isTwoBar) {
+      if (currentSubIdx === 1) return [p.bars[0]];
+      if (currentSubIdx === 2) return [p.bars[1]];
+      return p.bars;
+    }
+    return p.bars;
+  }
 
   function clearPracticeUiTimers() {
     while (practiceUiTimers.length) clearTimeout(practiceUiTimers.pop());
@@ -2187,14 +2406,14 @@
 
   function renderCurrentPattern() {
     var p = PATTERNS[currentPatternIdx];
-    var stage = p.stages[currentStageIdx] || p.stages[0];
     document.getElementById("patTitle").textContent = p.letter + " · " + p.name;
     document.getElementById("patDesc").textContent = p.desc;
-    practiceGeom = renderPatternGrid(document.getElementById("practiceGridWrap"), stage, "practicePh");
+    practiceGeom = renderPatternGrid(document.getElementById("practiceGridWrap"), getActivePracticeBars(), "practicePh");
   }
 
   function selectStage(idx) {
-    currentStageIdx = idx;
+    currentSubIdx = idx;
+    practiceCurrentStep = 0;
     Array.prototype.forEach.call(stagePicker.children, function(btn, i) {
       btn.classList.toggle("active", i === idx);
     });
@@ -2204,15 +2423,12 @@
 
   function selectPattern(idx) {
     currentPatternIdx = idx;
-    currentStageIdx = 0;
+    currentSubIdx = 0;
+    practiceCurrentStep = 0;
     Array.prototype.forEach.call(picker.children, function(btn, i) {
       btn.classList.toggle("active", i === idx);
     });
-    var hasStages = PATTERNS[idx].stages.length > 1;
-    stagePicker.classList.toggle("show", hasStages);
-    Array.prototype.forEach.call(stagePicker.children, function(btn, i) {
-      btn.classList.toggle("active", i === 0);
-    });
+    rebuildSubPicker(PATTERNS[idx]);
     clearPracticeUiTimers();
     renderCurrentPattern();
   }
@@ -2228,22 +2444,25 @@
   tempoSlider.addEventListener("input", function() { setPracticeBpm(parseInt(tempoSlider.value, 10)); });
   document.getElementById("tempoDownBtn").addEventListener("click", function() { setPracticeBpm(practiceBpm - 5); });
   document.getElementById("tempoUpBtn").addEventListener("click", function() { setPracticeBpm(practiceBpm + 5); });
-  document.getElementById("tempo70Btn").addEventListener("click", function() { setPracticeBpm(70); });
-  document.getElementById("tempo95Btn").addEventListener("click", function() { setPracticeBpm(95); });
+  document.getElementById("tempo80Btn").addEventListener("click", function() { setPracticeBpm(80); });
   document.getElementById("tempo120Btn").addEventListener("click", function() { setPracticeBpm(120); });
-  setPracticeBpm(70);
+  document.getElementById("tempo128Btn").addEventListener("click", function() { setPracticeBpm(128); });
+  setPracticeBpm(80);
 
-  function schedulePracticeStep(stage, stepIndex, time, stepDur) {
+  function schedulePracticeStep(bars, stepIndex, time, stepDur) {
+    var totalBars = bars.length;
+    var barIdx = Math.floor(stepIndex / 8) % totalBars;
+    var localStep = stepIndex % 8;
     var bus = ensureClickBus();
-    stage.rows.forEach(function(row) {
-      triggerRowStep(row, stepIndex, time, stepDur, bus);
+    bars[barIdx].rows.forEach(function(row) {
+      triggerRowStep(row, localStep, time, stepDur, bus);
     });
     var delayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
     var tid = setTimeout(function() {
       if (!practicePlaying) return;
       moveGridPlayhead(practiceGeom, stepIndex, true);
       var labels = ["1", "1&", "2", "2&", "3", "3&", "4", "4&"];
-      practiceBeatBadge.textContent = "доля " + labels[stepIndex];
+      practiceBeatBadge.textContent = (totalBars > 1 ? ("т." + (barIdx + 1) + " · ") : "") + "доля " + labels[localStep];
     }, delayMs);
     practiceUiTimers.push(tid);
     if (practiceUiTimers.length > 32) practiceUiTimers.shift();
@@ -2252,12 +2471,13 @@
   function practiceScheduler() {
     if (!practicePlaying || !audioCtx || audioCtx.state !== "running") return;
     while (practiceNext8thTime < audioCtx.currentTime + 0.12) {
-      var p = PATTERNS[currentPatternIdx];
-      var stage = p.stages[currentStageIdx] || p.stages[0];
+      var bars = getActivePracticeBars();
+      var totalSteps = bars.length * 8;
+      var stepIdx = practiceCurrentStep % totalSteps;
       var secPerStep = 60.0 / practiceBpm / 2;
-      schedulePracticeStep(stage, practiceCurrent8th, practiceNext8thTime, secPerStep);
+      schedulePracticeStep(bars, stepIdx, practiceNext8thTime, secPerStep);
       practiceNext8thTime += secPerStep;
-      practiceCurrent8th = (practiceCurrent8th + 1) % 8;
+      practiceCurrentStep = (stepIdx + 1) % totalSteps;
     }
     practiceTimer = setTimeout(practiceScheduler, 25);
   }
@@ -2269,7 +2489,7 @@
     practicePlayBtn.classList.add("playing");
     ensureAudio().then(function() {
       if (!practicePlaying) return;
-      practiceCurrent8th = 0;
+      practiceCurrentStep = 0;
       practiceNext8thTime = audioCtx.currentTime + 0.05;
       practiceScheduler();
     }).catch(function() {
@@ -2549,7 +2769,8 @@
       if (cue.primary) {
         var sp = SPECIAL_STAGES[cue.primary];
         labelTxt = sp ? sp.badge : cue.primary;
-        if (cue.role === "lead" || cue.primary === "C" || cue.primary === "E" || cue.primary === "C_CUT") tag.classList.add("tag-lead");
+        if (cue.role === "show" || cue.primary === "S") tag.classList.add("tag-show");
+        else if (cue.role === "lead" || cue.primary === "C" || cue.primary === "E") tag.classList.add("tag-lead");
         else if (cue.primary === "D") tag.classList.add("tag-drop");
       }
       tag.textContent = labelTxt;
@@ -2572,7 +2793,7 @@
       empty.style.fontSize = "13px";
       empty.style.color = "var(--ink-3)";
       empty.style.padding = "8px 4px";
-      empty.textContent = "В этом акте нет отдельных команд C · E · D - переключи на «Весь акт»";
+      empty.textContent = "В этом акте нет отдельных команд C · E · D · S - переключи на «Весь акт»";
       list.appendChild(empty);
     }
   }
@@ -2599,8 +2820,11 @@
     document.getElementById("totalDur").textContent = " / " + fmt(duration);
 
     var sec = sectionAt(elapsed);
+    var effBpm = getEffectiveLiveBpm(elapsed);
     document.getElementById("actBadge").textContent = "Акт " + sec.n + " из 8";
+    document.getElementById("actBpmChip").textContent = effBpm + " BPM";
     document.getElementById("actTitleLive").textContent = sec.title;
+    syncLiveBpmUi(effBpm);
 
     var st = resolveLiveState(elapsed);
     var nextCue = TIMELINE[st.idx + 1] || null;
@@ -2631,14 +2855,14 @@
     } else if (st.isBuild || st.isCommand) {
       banner.classList.add("state-ready");
       word.textContent = "Готовься";
-      sub.textContent = st.isBuild ? "Нарастание E - веди к дропу" : "Сигнал C - дай визуальный знак девочкам";
+      sub.textContent = st.isBuild ? "Нарастание E - веди к паузе и палкам вверх X" : "Сигнал - дай визуальный знак девочкам и залу";
       pill.textContent = nextCue ? ("смена через " + fmt(secToNext)) : "финал";
     } else {
       banner.classList.add(nextCue && secToNext <= SWITCH_WARN_SEC ? "state-alert" : "state-play");
-      word.textContent = "Играешь";
+      word.textContent = st.isShow ? "Твой выход!" : "Играешь";
       sub.textContent = (nextCue && secToNext <= SWITCH_WARN_SEC)
         ? ("Скоро смена в " + nextCue.t)
-        : ("Держи рисунок " + st.badgeText + " ровно по долям");
+        : (st.isShow ? "Брейк S (Корона) - бас, палки вверх X, держи зал" : ("Держи рисунок " + st.badgeText + " ровно по долям"));
       pill.textContent = nextCue ? ("до смены " + fmt(secToNext)) : "финал сета";
     }
 
@@ -2647,6 +2871,7 @@
     letterEl.textContent = st.badgeText;
     letterEl.classList.toggle("is-rest", st.isRest);
     letterEl.classList.toggle("is-ready", st.isBuild || st.isCommand);
+    letterEl.classList.toggle("is-show", st.isShow);
     letterEl.classList.toggle("is-small", st.badgeText.length > 2);
     document.getElementById("liveCueTime").textContent = st.cue.t + " - " + fmt(st.cueEnd);
     document.getElementById("liveCueText").textContent = st.cue.text;
@@ -2671,13 +2896,14 @@
     var gridKey = st.code + ":" + st.stageIdx;
     if (gridKey !== lastLiveGridKey) {
       lastLiveGridKey = gridKey;
-      liveGeom = renderPatternGrid(document.getElementById("liveGridWrap"), st.stage, "livePh");
+      liveGeom = renderPatternGrid(document.getElementById("liveGridWrap"), st.bars, "livePh");
     }
 
-    // Live beat highlight on note grid
-    var secPerStep = 60.0 / liveBpm / 2;
-    var relStep = Math.floor(Math.max(0, elapsed - st.cueStart) / secPerStep) % 8;
-    moveGridPlayhead(liveGeom, relStep, !st.isRest);
+    // Live beat highlight on note grid (supports 2-bar D and S)
+    var secPerStep = 60.0 / effBpm / 2;
+    var stepInBar = Math.floor(Math.max(0, elapsed - st.cueStart + 0.001) / secPerStep) % 8;
+    var gridStep = st.activeBarIdx * 8 + stepInBar;
+    moveGridPlayhead(liveGeom, gridStep, !st.isRest);
 
     // Chart playhead
     var W = 640;
@@ -2818,17 +3044,38 @@
     });
   });
 
-  // Live click BPM nudge
+  // Live click BPM (auto per act: 120 -> 122 -> 125 -> 128, or manual override)
   var liveBpmVal = document.getElementById("liveBpmVal");
-  function setLiveBpm(v) {
-    liveBpm = Math.max(90, Math.min(150, Math.round(v)));
-    liveBpmVal.textContent = liveBpm + " BPM";
+  var liveBpmAuto = document.getElementById("liveBpmAuto");
+  function syncLiveBpmUi(bpmNow) {
+    liveBpmVal.textContent = bpmNow + (autoActBpm ? " BPM · авто" : " BPM");
+    liveBpmAuto.classList.toggle("on", autoActBpm);
+    liveBpmAuto.setAttribute("aria-pressed", autoActBpm ? "true" : "false");
+  }
+  function setManualLiveBpm(v) {
+    autoActBpm = false;
+    manualLiveBpm = Math.max(90, Math.min(150, Math.round(v)));
+    lastEffectiveBpm = manualLiveBpm;
     liveLastScheduledStep = -1;
     resetLiveClickBus();
+    syncLiveBpmUi(manualLiveBpm);
     updateLiveDisplay(player.currentTime || 0);
   }
-  document.getElementById("liveBpmDown").addEventListener("click", function() { setLiveBpm(liveBpm - 1); });
-  document.getElementById("liveBpmUp").addEventListener("click", function() { setLiveBpm(liveBpm + 1); });
+  document.getElementById("liveBpmDown").addEventListener("click", function() {
+    setManualLiveBpm(getEffectiveLiveBpm(player.currentTime || 0) - 1);
+  });
+  document.getElementById("liveBpmUp").addEventListener("click", function() {
+    setManualLiveBpm(getEffectiveLiveBpm(player.currentTime || 0) + 1);
+  });
+  liveBpmAuto.addEventListener("click", function() {
+    autoActBpm = true;
+    var eff = getEffectiveLiveBpm(player.currentTime || 0);
+    lastEffectiveBpm = eff;
+    liveLastScheduledStep = -1;
+    resetLiveClickBus();
+    syncLiveBpmUi(eff);
+    updateLiveDisplay(player.currentTime || 0);
+  });
 
   // Live click toggle (only unlocks audio when turning ON!)
   function syncClickToggleUi() {
@@ -2861,8 +3108,14 @@
       return;
     }
     var rate = player.playbackRate || 1;
-    var secPerStep = 60.0 / liveBpm / 2;
     var nowAudio = player.currentTime || 0;
+    var effectiveBpm = getEffectiveLiveBpm(nowAudio);
+    if (effectiveBpm !== lastEffectiveBpm) {
+      lastEffectiveBpm = effectiveBpm;
+      liveLastScheduledStep = -1;
+      resetLiveClickBus();
+    }
+    var secPerStep = 60.0 / effectiveBpm / 2;
     var ctxNow = audioCtx.currentTime;
     var lookAheadMedia = 0.14 * rate;
 
@@ -2883,8 +3136,9 @@
       var st = resolveLiveState(stepMediaTime);
       var stepInBar = Math.floor(Math.max(0, stepMediaTime - st.cueStart + 0.001) / secPerStep) % 8;
 
-      if (st.stage && !st.isRest) {
-        st.stage.rows.forEach(function(row) {
+      if (st.bars && !st.isRest) {
+        var activeBar = st.bars[st.activeBarIdx] || st.bars[0];
+        activeBar.rows.forEach(function(row) {
           triggerRowStep(row, stepInBar, when, secPerStep / rate, bus);
         });
       } else if (stepInBar === 0) {
